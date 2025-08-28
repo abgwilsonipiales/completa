@@ -309,3 +309,4 @@ Este proyecto está bajo la Licencia MIT. Ver `LICENSE` para más detalles.
 **Desarrollado con ❤️ para el Abogado Wilson Alexander Ipiales Guerron**
 
 *Sistema legal profesional para defender sus derechos y proteger sus intereses*
+"# completa" 
