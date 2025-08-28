@@ -15,6 +15,9 @@ import ProductServiceManager from './components/Admin/ProductServiceManager';
 import PenalServicePage from './components/Services/PenalServicePage';
 import CivilServicePage from './components/Services/CivilServicePage';
 import TransitoServicePage from './components/Services/TransitoServicePage';
+import ComercialServicePage from './components/Services/ComercialServicePage';
+import FamiliaServicePage from './components/Services/FamiliaServicePage';
+import AduaneroServicePage from './components/Services/AduaneroServicePage';
 import LaboralServicePage from "./components/Services/Laboral";
 
 // Fallback components for missing pages
