@@ -1,185 +1,179 @@
 import React from 'react';
-import { FaBalanceScale, FaGavel, FaUserShield, FaBook, FaShieldAlt, FaBuilding } from 'react-icons/fa';
-import ServiceLayout from './ServiceLayout';
+import { FaBalanceScale, FaGavel, FaUserShield, FaBook, FaLock, FaBuilding, FaPhone, FaEnvelope, FaMapMarkerAlt, FaCalendarCheck } from 'react-icons/fa';
 
 const Penal = () => {
-  // Precios de servicios
   const servicios = [
     {
-      id: 1,
-      nombre: "Consulta Inicial",
-      descripcion: "Evaluación de su caso, análisis preliminar y orientación legal básica",
-      precio: 50,
-      duracion: "1 hora",
-      destacado: false
+      titulo: "Defensa en Delitos Menores",
+      descripcion: "Representación en contravenciones y delitos de poca cuantía",
+      precio: "$200 - $500",
+      icono: <FaGavel className="text-red-500" />
     },
     {
-      id: 2,
-      nombre: "Patrocinio Básico",
-      descripcion: "Representación legal en etapas iniciales del proceso penal",
-      precio: 500,
-      duracion: "1 mes",
-      destacado: true,
-      caracteristicas: [
-        "Análisis exhaustivo del caso",
-        "Elaboración de estrategia de defensa",
-        "Representación en audiencias preliminares",
-        "Comunicación constante",
-        "Informes periódicos del avance"
-      ]
+      titulo: "Defensa en Delitos Graves",
+      descripcion: "Representación en delitos que ameritan pena privativa de libertad",
+      precio: "$500 - $1,500",
+      icono: <FaUserShield className="text-orange-500" />
     },
     {
-      id: 3,
-      nombre: "Patrocinio Completo",
-      descripcion: "Representación integral durante todo el proceso penal",
-      precio: 1200,
-      duracion: "Hasta finalización del caso",
-      destacado: false
+      titulo: "Asesoría en Flagrancia",
+      descripcion: "Asistencia inmediata en casos de detención en flagrante delito",
+      precio: "$150 - $300",
+      icono: <FaBook className="text-yellow-500" />
     },
     {
-      id: 4,
-      nombre: "Defensa en Estafas",
-      descripcion: "Representación especializada en casos de estafas y fraudes financieros",
-      precio: 750,
-      duracion: "Por caso",
-      destacado: true,
-      caracteristicas: [
-        "Análisis de pruebas y documentación",
-        "Estrategia de defensa especializada",
-        "Representación en todas las instancias",
-        "Gestión de evidencias digitales"
-      ]
+      titulo: "Recursos de Apelación",
+      descripcion: "Impugnación de sentencias ante instancias superiores",
+      precio: "$300 - $800",
+      icono: <FaLock className="text-purple-500" />
     },
     {
-      id: 5,
-      nombre: "Defensa en Robos",
-      descripcion: "Defensa legal en casos de robo simple y agravado",
-      precio: 600,
-      duracion: "Por caso",
-      destacado: false,
-      caracteristicas: [
-        "Evaluación de circunstancias atenuantes",
-        "Análisis de procedimientos policiales",
-        "Impugnación de pruebas ilegales"
-      ]
+      titulo: "Defensa Corporativa",
+      descripcion: "Representación de empresas en delitos económicos y societarios",
+      precio: "$800 - $2,000",
+      icono: <FaBuilding className="text-blue-500" />
     },
     {
-      id: 6,
-      nombre: "Asesoría en Delitos Empresariales",
-      descripcion: "Defensa en casos de delitos económicos y corporativos",
-      precio: 900,
-      duracion: "Por caso",
-      destacado: false,
-      caracteristicas: [
-        "Análisis de responsabilidad corporativa",
-        "Defensa ante acusaciones de fraude fiscal",
-        "Estrategias para minimizar impacto reputacional"
-      ]
-    },
-    {
-      id: 7,
-      nombre: "E-Book: Guía Completa de Derecho Penal",
-      descripcion: "Guía digital completa sobre procesos penales, derechos y consejos prácticos",
-      precio: 25,
-      duracion: "Compra única",
-      destacado: true,
-      caracteristicas: [
-        "200+ páginas de contenido especializado",
-        "Formularios y modelos de documentos",
-        "Actualizado con la última legislación",
-        "Envío inmediato por correo electrónico"
-      ]
+      titulo: "Medidas Cautelares",
+      descripcion: "Gestión de medidas alternativas a la prisión preventiva",
+      precio: "$250 - $600",
+      icono: <FaBalanceScale className="text-green-500" />
     }
   ];
 
-  // Casos de éxito
-  const casosExito = [
-    {
-      titulo: "Absolución en caso de presunto delito financiero",
-      descripcion: "Cliente acusado de fraude financiero fue absuelto tras demostrar inconsistencias en la acusación",
-      resultado: "Absolución completa"
-    },
-    {
-      titulo: "Reducción sustancial de pena en caso de tráfico",
-      descripcion: "Logramos reducir la sentencia de 8 a 2 años mediante acuerdo",
-      resultado: "Reducción de pena"
-    },
-    {
-      titulo: "Sobreseimiento en caso de tenencia ilícita",
-      descripcion: "Caso sobreseído por irregularidades en procedimiento policial",
-      resultado: "Caso archivado"
-    },
-    {
-      titulo: "Recuperación de bienes en caso de estafa",
-      descripcion: "Cliente recuperó el 90% de los bienes perdidos en un esquema de estafa piramidal",
-      resultado: "Recuperación de bienes"
-    },
-    {
-      titulo: "Defensa exitosa en caso de robo agravado",
-      descripcion: "Cliente fue absuelto por falta de pruebas y procedimiento policial irregular",
-      resultado: "Absolución completa"
-    }
-  ];
-
-  // Áreas de especialización
-  const especialidades = [
-    { 
-      icon: <FaGavel />, 
-      title: "Delitos contra la propiedad", 
-      description: "Robos, hurtos, estafas, fraudes y otros delitos contra el patrimonio" 
-    },
-    { 
-      icon: <FaUserShield />, 
-      title: "Delitos contra las personas", 
-      description: "Lesiones, amenazas, homicidios y violencia" 
-    },
-    { 
-      icon: <FaBalanceScale />, 
-      title: "Delitos económicos", 
-      description: "Fraude fiscal, blanqueo de capitales y delitos societarios" 
-    },
-    { 
-      icon: <FaGavel />, 
-      title: "Delitos contra la salud pública", 
-      description: "Tráfico de drogas y sustancias ilícitas" 
-    },
-    { 
-      icon: <FaUserShield />, 
-      title: "Delitos informáticos", 
-      description: "Hacking, fraudes online y delitos digitales" 
-    },
-    { 
-      icon: <FaShieldAlt />, 
-      title: "Estafas y fraudes", 
-      description: "Defensa especializada en casos de estafa, fraude financiero y piramidal" 
-    },
-    {
-      icon: <FaBuilding />,
-      title: "Delitos empresariales",
-      description: "Asesoría en casos de responsabilidad corporativa, fraude fiscal y malversación"
-    },
-    { 
-      icon: <FaBook />, 
-      title: "Recursos educativos", 
-      description: "E-books y guías especializadas en derecho penal para consulta" 
-    },
-    { 
-      icon: <FaBalanceScale />, 
-      title: "Recursos y apelaciones", 
-      description: "Presentación de recursos ante resoluciones desfavorables" 
-    },
+  const beneficios = [
+    "Defensa técnica especializada las 24 horas",
+    "Experiencia en todas las jurisdicciones penales",
+    "Conocimiento del Código Orgánico Integral Penal",
+    "Representación en audiencias y juicios",
+    "Asesoría en medidas cautelares",
+    "Seguimiento personalizado de cada caso"
   ];
 
   return (
-    <ServiceLayout
-      title="Penal"
-      icon={<FaBalanceScale className="mr-2 text-yellow-400" />}
-      description="Defensa legal especializada para proteger sus derechos y libertades en procedimientos penales. Más de 15 años de experiencia defendiendo casos complejos con resultados probados."
-      services={servicios}
-      successCases={casosExito}
-      specialties={especialidades}
-      whatsappText="Hola Abg. Wilson, necesito asesoría en derecho penal."
-    />
+    <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-50">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white py-20">
+        <div className="container mx-auto px-6 text-center">
+          <FaGavel className="text-6xl mx-auto mb-6 opacity-90" />
+          <h1 className="text-5xl font-bold mb-4">Derecho Penal</h1>
+          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+            Defensa especializada en todas las materias del derecho penal ecuatoriano, 
+            protegiendo su libertad y derechos fundamentales con experiencia comprobada.
+          </p>
+        </div>
+      </div>
+
+      {/* Servicios */}
+      <section className="py-20">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl font-bold text-center mb-4 text-gray-800">
+            Servicios de Defensa Penal
+          </h2>
+          <p className="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
+            Protegemos su libertad con defensa técnica especializada y experiencia comprobada
+          </p>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {servicios.map((servicio, index) => (
+              <div key={index} 
+                   className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300 border border-gray-100">
+                <div className="flex items-center mb-4">
+                  <div className="text-3xl mr-4">
+                    {servicio.icono}
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-800">
+                    {servicio.titulo}
+                  </h3>
+                </div>
+                <p className="text-gray-600 mb-4">
+                  {servicio.descripcion}
+                </p>
+                <div className="flex justify-between items-center">
+                  <span className="text-2xl font-bold text-red-600">
+                    {servicio.precio}
+                  </span>
+                  <button className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                    Consultar
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Beneficios */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="text-4xl font-bold mb-6 text-gray-800">
+                Defensa Penal Especializada
+              </h2>
+              <p className="text-gray-600 mb-8">
+                Con más de 15 años de experiencia en defensa penal, garantizamos 
+                la protección efectiva de su libertad y derechos constitucionales.
+              </p>
+              <ul className="space-y-4">
+                {beneficios.map((beneficio, index) => (
+                  <li key={index} className="flex items-center">
+                    <FaUserShield className="text-red-600 mr-3" />
+                    <span className="text-gray-700">{beneficio}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="bg-gradient-to-br from-red-100 to-orange-100 p-8 rounded-2xl">
+              <h3 className="text-2xl font-bold mb-6 text-gray-800">
+                Emergencia 24/7
+              </h3>
+              <p className="text-gray-600 mb-6">
+                Si se encuentra en situación de flagrancia o detención, contáctenos inmediatamente.
+              </p>
+              <div className="space-y-4">
+                <div className="flex items-center">
+                  <FaPhone className="text-red-600 mr-3" />
+                  <span>+593 99 123 4567</span>
+                </div>
+                <div className="flex items-center">
+                  <FaEnvelope className="text-red-600 mr-3" />
+                  <span>penal@abogadowilson.com</span>
+                </div>
+                <div className="flex items-center">
+                  <FaMapMarkerAlt className="text-red-600 mr-3" />
+                  <span>Juan José Flores 4-73, Ibarra</span>
+                </div>
+              </div>
+              <button className="w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors mt-6 flex items-center justify-center">
+                <FaCalendarCheck className="mr-2" />
+                Emergencia Penal
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Final */}
+      <section className="py-20 bg-gradient-to-r from-red-600 to-orange-600 text-white">
+        <div className="container mx-auto px-6 text-center">
+          <h2 className="text-4xl font-bold mb-4">
+            Defienda su Libertad con Expertos
+          </h2>
+          <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
+            No enfrente solo un proceso penal. Contáctenos para una defensa especializada.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button className="bg-white text-red-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+              Consulta Urgente
+            </button>
+            <button className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-red-600 transition-colors">
+              Llamar Ahora
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 };
 

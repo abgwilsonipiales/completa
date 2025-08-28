@@ -1,360 +1,238 @@
-import React, { useState, useEffect } from 'react';
-import { FaPaypal, FaCreditCard, FaBitcoin, FaDollarSign, FaUpload, FaCheck, FaTimes } from 'react-icons/fa';
-import { toast } from 'react-hot-toast';
+import React, { useState } from 'react';
+import { FaCreditCard, FaPaypal, FaUniversity, FaMoneyBillWave, FaLock, FaCheckCircle } from 'react-icons/fa';
 
-const PaymentSystem = ({ amount, onPaymentComplete, productName = 'Servicio Legal' }) => {
-  const [paymentMethod, setPaymentMethod] = useState('paypal');
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [uploadedFile, setUploadedFile] = useState(null);
-  const [cardData, setCardData] = useState({
-    number: '',
-    expiry: '',
-    cvv: '',
-    name: ''
-  });
+const PaymentSystem = () => {
+  const [selectedMethod, setSelectedMethod] = useState('card');
+  const [processing, setProcessing] = useState(false);
+  const [completed, setCompleted] = useState(false);
 
   const paymentMethods = [
     {
-      id: 'paypal',
-      name: 'PayPal',
-      icon: FaPaypal,
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50',
-      description: 'Pago seguro con PayPal'
-    },
-    {
       id: 'card',
       name: 'Tarjeta de Crédito/Débito',
-      icon: FaCreditCard,
-      color: 'text-green-600',
-      bgColor: 'bg-green-50',
+      icon: <FaCreditCard className="text-2xl" />,
       description: 'Visa, Mastercard, American Express'
     },
     {
-      id: 'crypto',
-      name: 'Criptomonedas',
-      icon: FaBitcoin,
-      color: 'text-orange-600',
-      bgColor: 'bg-orange-50',
-      description: 'Bitcoin, Ethereum, USDT'
+      id: 'paypal',
+      name: 'PayPal',
+      icon: <FaPaypal className="text-2xl" />,
+      description: 'Pago seguro con PayPal'
     },
     {
-      id: 'transfer',
+      id: 'bank',
       name: 'Transferencia Bancaria',
-      icon: FaDollarSign,
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-50',
-      description: 'Transferencia directa a cuenta bancaria'
+      icon: <FaUniversity className="text-2xl" />,
+      description: 'Transferencia directa'
+    },
+    {
+      id: 'cash',
+      name: 'Efectivo',
+      icon: <FaMoneyBillWave className="text-2xl" />,
+      description: 'Pago en oficina'
     }
   ];
 
   const handlePayment = async () => {
-    setIsProcessing(true);
+    setProcessing(true);
     
-    try {
-      // Simular procesamiento de pago
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Aquí iría la lógica real de pago según el método seleccionado
-      switch (paymentMethod) {
-        case 'paypal':
-          await processPayPalPayment();
-          break;
-        case 'card':
-          await processCardPayment();
-          break;
-        case 'crypto':
-          await processCryptoPayment();
-          break;
-        case 'transfer':
-          await processBankTransfer();
-          break;
-        default:
-          throw new Error('Método de pago no válido');
-      }
-      
-      toast.success('Pago procesado exitosamente');
-      onPaymentComplete && onPaymentComplete({
-        method: paymentMethod,
-        amount,
-        transactionId: generateTransactionId(),
-        timestamp: new Date().toISOString()
-      });
-      
-    } catch (error) {
-      console.error('Error en el pago:', error);
-      toast.error('Error al procesar el pago. Inténtelo de nuevo.');
-    } finally {
-      setIsProcessing(false);
-    }
+    // Simulate payment processing
+    setTimeout(() => {
+      setProcessing(false);
+      setCompleted(true);
+    }, 3000);
   };
 
-  const processPayPalPayment = async () => {
-    // Integración con PayPal
-    console.log('Procesando pago con PayPal...');
-    // Aquí iría la integración real con PayPal
-  };
-
-  const processCardPayment = async () => {
-    // Validar datos de tarjeta
-    if (!cardData.number || !cardData.expiry || !cardData.cvv || !cardData.name) {
-      throw new Error('Por favor complete todos los datos de la tarjeta');
-    }
-    
-    console.log('Procesando pago con tarjeta...');
-    // Aquí iría la integración real con Stripe u otro procesador
-  };
-
-  const processCryptoPayment = async () => {
-    console.log('Procesando pago con criptomonedas...');
-    // Aquí iría la integración real con procesadores de crypto
-  };
-
-  const processBankTransfer = async () => {
-    if (!uploadedFile) {
-      throw new Error('Por favor suba el comprobante de transferencia');
-    }
-    
-    console.log('Procesando transferencia bancaria...');
-    // Aquí iría la lógica para verificar el comprobante
-  };
-
-  const generateTransactionId = () => {
-    return 'TXN-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
-  };
-
-  const handleFileUpload = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) { // 5MB limit
-        toast.error('El archivo es demasiado grande. Máximo 5MB.');
-        return;
-      }
-      setUploadedFile(file);
-    }
-  };
-
-  const renderPaymentForm = () => {
-    switch (paymentMethod) {
-      case 'card':
-        return (
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Número de Tarjeta
-              </label>
-              <input
-                type="text"
-                placeholder="1234 5678 9012 3456"
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                value={cardData.number}
-                onChange={(e) => setCardData({...cardData, number: e.target.value})}
-                maxLength="19"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Fecha de Vencimiento
-                </label>
-                <input
-                  type="text"
-                  placeholder="MM/YY"
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  value={cardData.expiry}
-                  onChange={(e) => setCardData({...cardData, expiry: e.target.value})}
-                  maxLength="5"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  CVV
-                </label>
-                <input
-                  type="text"
-                  placeholder="123"
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  value={cardData.cvv}
-                  onChange={(e) => setCardData({...cardData, cvv: e.target.value})}
-                  maxLength="4"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nombre en la Tarjeta
-              </label>
-              <input
-                type="text"
-                placeholder="Juan Pérez"
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                value={cardData.name}
-                onChange={(e) => setCardData({...cardData, name: e.target.value})}
-              />
-            </div>
-          </div>
-        );
-
-      case 'transfer':
-        return (
-          <div className="space-y-4">
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <h4 className="font-medium text-blue-900 mb-2">Datos Bancarios</h4>
-              <div className="space-y-1 text-sm text-blue-800">
-                <p><strong>Banco:</strong> Banco del Pichincha</p>
-                <p><strong>Cuenta:</strong> 2100123456789</p>
-                <p><strong>Titular:</strong> Wilson Ipiales</p>
-                <p><strong>Tipo:</strong> Cuenta Corriente</p>
-                <p><strong>Monto:</strong> ${amount}</p>
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Comprobante de Transferencia
-              </label>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                {uploadedFile ? (
-                  <div className="flex items-center justify-center space-x-2">
-                    <FaCheck className="text-green-500" />
-                    <span className="text-green-600">{uploadedFile.name}</span>
-                    <button
-                      onClick={() => setUploadedFile(null)}
-                      className="text-red-500 hover:text-red-700"
-                    >
-                      <FaTimes />
-                    </button>
-                  </div>
-                ) : (
-                  <div>
-                    <FaUpload className="mx-auto h-12 w-12 text-gray-400" />
-                    <p className="mt-2 text-sm text-gray-600">
-                      Haga clic para subir o arrastre el archivo aquí
-                    </p>
-                    <input
-                      type="file"
-                      accept="image/*,.pdf"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                      id="file-upload"
-                    />
-                    <label
-                      htmlFor="file-upload"
-                      className="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-blue-600 bg-blue-100 hover:bg-blue-200 cursor-pointer"
-                    >
-                      Seleccionar Archivo
-                    </label>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        );
-
-      case 'crypto':
-        return (
-          <div className="space-y-4">
-            <div className="bg-orange-50 p-4 rounded-lg">
-              <h4 className="font-medium text-orange-900 mb-2">Direcciones de Pago</h4>
-              <div className="space-y-2 text-sm text-orange-800">
-                <div>
-                  <p><strong>Bitcoin (BTC):</strong></p>
-                  <p className="font-mono text-xs break-all">bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh</p>
-                </div>
-                <div>
-                  <p><strong>Ethereum (ETH):</strong></p>
-                  <p className="font-mono text-xs break-all">0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6</p>
-                </div>
-                <div>
-                  <p><strong>USDT (TRC20):</strong></p>
-                  <p className="font-mono text-xs break-all">TQn9Y2khDD95J42FQtQTdwVVRZqjqXqKqK</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-yellow-50 p-4 rounded-lg">
-              <p className="text-sm text-yellow-800">
-                <strong>Importante:</strong> Envíe exactamente ${amount} USD. 
-                El pago será confirmado automáticamente una vez recibido.
-              </p>
-            </div>
-          </div>
-        );
-
-      default:
-        return (
-          <div className="text-center py-8">
-            <FaPaypal className="mx-auto h-12 w-12 text-blue-600 mb-4" />
-            <p className="text-gray-600">
-              Será redirigido a PayPal para completar su pago de forma segura.
-            </p>
-          </div>
-        );
-    }
-  };
-
-  return (
-    <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-6">
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Completar Pago</h2>
-        <p className="text-gray-600">{productName}</p>
-        <div className="text-3xl font-bold text-green-600 mt-2">${amount}</div>
-      </div>
-
-      {/* Métodos de pago */}
-      <div className="mb-6">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Seleccione método de pago</h3>
-        <div className="grid grid-cols-2 gap-4">
-          {paymentMethods.map((method) => (
-            <button
-              key={method.id}
-              onClick={() => setPaymentMethod(method.id)}
-              className={`p-4 rounded-lg border-2 transition-all ${
-                paymentMethod === method.id
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              <div className="flex items-center space-x-3">
-                <method.icon className={`text-xl ${method.color}`} />
-                <div className="text-left">
-                  <p className="font-medium text-gray-900">{method.name}</p>
-                  <p className="text-sm text-gray-600">{method.description}</p>
-                </div>
-              </div>
-            </button>
-          ))}
+  if (completed) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center">
+        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md mx-auto">
+          <FaCheckCircle className="text-6xl text-green-500 mx-auto mb-6" />
+          <h2 className="text-3xl font-bold text-gray-800 mb-4">¡Pago Exitoso!</h2>
+          <p className="text-gray-600 mb-6">
+            Su pago ha sido procesado correctamente. Recibirá un email de confirmación.
+          </p>
+          <button 
+            onClick={() => window.location.href = '/'}
+            className="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition-colors"
+          >
+            Volver al Inicio
+          </button>
         </div>
       </div>
+    );
+  }
 
-      {/* Formulario de pago */}
-      <div className="mb-6">
-        {renderPaymentForm()}
-      </div>
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 py-12">
+      <div className="container mx-auto px-6">
+        <div className="max-w-4xl mx-auto">
+          <h1 className="text-4xl font-bold text-center mb-12 text-gray-800">
+            Sistema de Pagos
+          </h1>
 
-      {/* Botón de pago */}
-      <button
-        onClick={handlePayment}
-        disabled={isProcessing}
-        className={`w-full py-3 px-4 rounded-lg font-medium transition-colors ${
-          isProcessing
-            ? 'bg-gray-400 cursor-not-allowed'
-            : 'bg-blue-600 hover:bg-blue-700 text-white'
-        }`}
-      >
-        {isProcessing ? (
-          <div className="flex items-center justify-center">
-            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-            Procesando pago...
+          <div className="grid lg:grid-cols-2 gap-8">
+            {/* Payment Methods */}
+            <div className="bg-white rounded-2xl shadow-xl p-8">
+              <h2 className="text-2xl font-bold mb-6 text-gray-800">
+                Métodos de Pago
+              </h2>
+              
+              <div className="space-y-4">
+                {paymentMethods.map((method) => (
+                  <div
+                    key={method.id}
+                    onClick={() => setSelectedMethod(method.id)}
+                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all duration-300 ${
+                      selectedMethod === method.id
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <div className="flex items-center">
+                      <div className={`${selectedMethod === method.id ? 'text-blue-600' : 'text-gray-600'} mr-4`}>
+                        {method.icon}
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-gray-800">{method.name}</h3>
+                        <p className="text-sm text-gray-600">{method.description}</p>
+                      </div>
+                      <div className={`w-4 h-4 rounded-full border-2 ${
+                        selectedMethod === method.id
+                          ? 'border-blue-500 bg-blue-500'
+                          : 'border-gray-300'
+                      }`}></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Payment Form */}
+            <div className="bg-white rounded-2xl shadow-xl p-8">
+              <h2 className="text-2xl font-bold mb-6 text-gray-800">
+                Detalles de Pago
+              </h2>
+
+              {selectedMethod === 'card' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Número de Tarjeta
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="1234 5678 9012 3456"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Fecha de Vencimiento
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="MM/AA"
+                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        CVV
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="123"
+                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Nombre del Titular
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Juan Pérez"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {selectedMethod === 'paypal' && (
+                <div className="text-center py-8">
+                  <FaPaypal className="text-6xl text-blue-600 mx-auto mb-4" />
+                  <p className="text-gray-600 mb-4">
+                    Será redirigido a PayPal para completar el pago de forma segura.
+                  </p>
+                </div>
+              )}
+
+              {selectedMethod === 'bank' && (
+                <div className="space-y-4">
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <h3 className="font-semibold text-gray-800 mb-2">Datos Bancarios</h3>
+                    <p className="text-sm text-gray-600">
+                      <strong>Banco:</strong> Banco Pichincha<br/>
+                      <strong>Cuenta:</strong> 1234567890<br/>
+                      <strong>Titular:</strong> Abogado Wilson García
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Número de Referencia
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Ingrese el número de referencia"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {selectedMethod === 'cash' && (
+                <div className="text-center py-8">
+                  <FaMoneyBillWave className="text-6xl text-green-600 mx-auto mb-4" />
+                  <p className="text-gray-600 mb-4">
+                    Puede realizar el pago en efectivo en nuestra oficina ubicada en:
+                  </p>
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <p className="text-sm text-gray-600">
+                      <strong>Dirección:</strong> Juan José Flores 4-73, Ibarra<br/>
+                      <strong>Horario:</strong> Lunes a Viernes 8:00 AM - 6:00 PM
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Security Info */}
+              <div className="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
+                <div className="flex items-center">
+                  <FaLock className="text-green-600 mr-2" />
+                  <span className="text-sm text-green-800">
+                    Pagos seguros con encriptación SSL
+                  </span>
+                </div>
+              </div>
+
+              {/* Payment Button */}
+              <button
+                onClick={handlePayment}
+                disabled={processing}
+                className={`w-full mt-6 py-3 rounded-lg font-semibold transition-colors ${
+                  processing
+                    ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}
+              >
+                {processing ? 'Procesando...' : `Pagar con ${paymentMethods.find(m => m.id === selectedMethod)?.name}`}
+              </button>
+            </div>
           </div>
-        ) : (
-          `Pagar $${amount}`
-        )}
-      </button>
-
-      {/* Información de seguridad */}
-      <div className="mt-6 text-center">
-        <p className="text-sm text-gray-500">
-          🔒 Su información está protegida con encriptación SSL de 256 bits
-        </p>
+        </div>
       </div>
     </div>
   );

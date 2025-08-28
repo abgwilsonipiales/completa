@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FaShieldAlt, FaLock, FaUserShield, FaServer, FaHandshake, FaExclamationTriangle } from 'react-icons/fa';
+import { FaLock, FaUserShield, FaServer, FaHandshake, FaExclamationTriangle } from 'react-icons/fa';
 
 const Seguridad = () => {
   return (
@@ -11,7 +11,7 @@ const Seguridad = () => {
         transition={{ duration: 0.5 }}
         className="text-3xl font-bold text-blue-800 mb-6 flex items-center"
       >
-        <FaShieldAlt className="mr-3 text-blue-600" /> 
+        <FaLock className="mr-3 text-blue-600" /> 
         Polu00edtica de Seguridad
       </motion.h2>
 

@@ -1,364 +1,506 @@
 import React, { useState, useEffect } from 'react';
-import Card from '../components/Card';
-import { CalendarIcon, PlusIcon, ChevronLeftIcon, ChevronRightIcon, TrashIcon, XIcon, CreditCardIcon, PayPalIcon, CheckCircleIcon } from '../components/icons/InterfaceIcons';
-import { Service, Appointment, AppointmentStatus, UserRole, Page, PublicRoute, CatalogItem } from '../types';
-import { format, endOfMonth, endOfWeek, eachDayOfInterval, isSameMonth, add } from 'date-fns';
-import { es } from 'date-fns/locale/es';
+import { 
+  CalendarIcon,
+  ClockIcon,
+  UserIcon,
+  PhoneIcon,
+  EnvelopeIcon,
+  CheckCircleIcon,
+  XMarkIcon
+} from '@heroicons/react/24/outline';
 
-const CATALOG_KEY = 'nexuspro_catalog';
-const APPOINTMENTS_KEY = 'nexuspro_appointments';
+interface Appointment {
+  id: string;
+  date: string;
+  time: string;
+  service: string;
+  clientName: string;
+  email: string;
+  phone: string;
+  description: string;
+  status: 'pending' | 'confirmed' | 'cancelled';
+}
 
+interface TimeSlot {
+  time: string;
+  available: boolean;
+  appointment?: Appointment;
+}
 
-const NewAppointmentModal = ({ day, services, onClose, onSave, navigationPayload, onLoginRedirect }) => {
-    const isPrepaid = navigationPayload?.fromCheckout || false;
-    const [step, setStep] = useState(1);
-    const [contactName, setContactName] = useState('Cliente de Ejemplo');
-    const [serviceId, setServiceId] = useState(navigationPayload?.preselectedService || services[0]?.id || '');
-    const [time, setTime] = useState('10:00');
-    const [modality, setModality] = useState<'presencial' | 'virtual'>('virtual');
+const services = [
+  'Consulta Penal',
+  'Consulta Civil',
+  'Consulta Comercial',
+  'Consulta de Tránsito',
+  'Consulta Laboral',
+  'Consulta Aduanera',
+  'Consulta Constitucional',
+  'Otra Consulta'
+];
+
+const timeSlots = [
+  '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+  '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'
+];
+
+const CalendarPage: React.FC = () => {
+  const [selectedDate, setSelectedDate] = useState<string>('');
+  const [selectedTime, setSelectedTime] = useState<string>('');
+  const [selectedService, setSelectedService] = useState<string>('');
+  const [currentStep, setCurrentStep] = useState(1);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  // Generar fechas para las próximas 4 semanas
+  const generateDates = () => {
+    const dates = [];
+    const today = new Date();
     
-    const selectedService = services.find(s => s.id === serviceId);
-
-    const handleNext = (e) => {
-        e.preventDefault();
-        if (!contactName.trim() || !serviceId) return;
-
-        if (isPrepaid) {
-            handleConfirm();
-        } else {
-            setStep(2);
-        }
-    };
-
-    const handleConfirm = () => {
-        const [hours, minutes] = time.split(':').map(Number);
-        const dateWithTime = new Date(day);
-        dateWithTime.setHours(hours, minutes, 0, 0);
-        const dateTime = dateWithTime.toISOString();
-        
-        onSave({
-            contactName,
-            serviceId,
-            dateTime,
-            modality,
+    for (let i = 0; i < 28; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      
+      // Solo incluir días laborables (lunes a viernes)
+      if (date.getDay() !== 0 && date.getDay() !== 6) {
+        dates.push({
+          date: date.toISOString().split('T')[0],
+          day: date.getDate(),
+          dayName: date.toLocaleDateString('es-ES', { weekday: 'short' }),
+          month: date.toLocaleDateString('es-ES', { month: 'short' })
         });
-
-        setStep(3);
-    };
-    
-    const renderStep = () => {
-        switch(step) {
-            case 1:
-                return (
-                    <form onSubmit={handleNext} className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium">Nombre del Contacto</label>
-                            <input type="text" value={contactName} onChange={e => setContactName(e.target.value)} required className="mt-1 w-full p-2 rounded bg-[var(--background)] border border-[var(--border)]"/>
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium">Servicio</label>
-                            <select value={serviceId} onChange={e => setServiceId(e.target.value)} required className="mt-1 w-full p-2 rounded bg-[var(--background)] border border-[var(--border)]">
-                                {services.map(s => <option key={s.id} value={s.id}>{s.name} (${s.price})</option>)}
-                            </select>
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium">Modalidad</label>
-                            <div className="mt-1 flex gap-2">
-                                <button type="button" onClick={() => setModality('virtual')} className={`px-4 py-2 text-sm rounded-md flex-1 ${modality === 'virtual' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)]'}`}>Virtual</button>
-                                <button type="button" onClick={() => setModality('presencial')} className={`px-4 py-2 text-sm rounded-md flex-1 ${modality === 'presencial' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)]'}`}>Presencial</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium">Hora</label>
-                            <input type="time" value={time} onChange={e => setTime(e.target.value)} required className="mt-1 w-full p-2 rounded bg-[var(--background)] border border-[var(--border)]"/>
-                        </div>
-                        <div className="flex justify-end gap-3 pt-4">
-                            <button type="button" onClick={onClose} className="px-4 py-2 rounded-md text-sm font-medium bg-[var(--background)] hover:opacity-80">Cancelar</button>
-                            <button type="submit" className="px-4 py-2 rounded-md text-sm font-medium text-[var(--primary-foreground)] bg-[var(--primary)] hover:opacity-90">
-                                {isPrepaid ? 'Confirmar Cita' : 'Continuar al Pago'}
-                            </button>
-                        </div>
-                    </form>
-                );
-            case 2:
-                return (
-                    <div className="space-y-4">
-                        <h3 className="font-semibold">Resumen de la Cita</h3>
-                        <div className="p-4 bg-[var(--background)] rounded-lg space-y-2 text-sm">
-                            <p><strong>Servicio:</strong> {selectedService?.name}</p>
-                            <p><strong>Fecha:</strong> {format(day, 'PPPP', { locale: es })} a las {time}</p>
-                            <p><strong>Modalidad:</strong> <span className="capitalize">{modality}</span></p>
-                            <p className="text-lg font-bold mt-2 pt-2 border-t border-[var(--border)]">Total: ${selectedService?.price.toFixed(2)}</p>
-                        </div>
-                        <h3 className="font-semibold">Simulación de Pago</h3>
-                        <div className="flex gap-4">
-                            <button className="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg bg-blue-600 text-white"><CreditCardIcon className="h-5 w-5"/> Pagar con Tarjeta</button>
-                            <button className="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg bg-yellow-400 text-black"><PayPalIcon className="h-5 w-5"/> Pagar con PayPal</button>
-                        </div>
-                        <div className="flex justify-end gap-3 pt-4">
-                             <button type="button" onClick={() => setStep(1)} className="px-4 py-2 rounded-md text-sm font-medium bg-[var(--background)] hover:opacity-80">Atrás</button>
-                            <button type="button" onClick={handleConfirm} className="px-4 py-2 rounded-md text-sm font-medium text-[var(--primary-foreground)] bg-[var(--primary)] hover:opacity-90">Confirmar Cita</button>
-                        </div>
-                    </div>
-                );
-            case 3:
-                return (
-                     <div className="text-center p-8">
-                        <CheckCircleIcon className="h-16 w-16 text-green-500 mx-auto mb-4"/>
-                        <h2 className="text-2xl font-bold">¡Cita Agendada!</h2>
-                        <p className="text-[var(--muted-foreground)] mt-2">Hemos agendado tu cita para <strong>{selectedService?.name}</strong> el <strong>{format(day, 'PPPP', { locale: es })} a las {time}</strong>. Recibirás una confirmación por correo electrónico.</p>
-                        <button onClick={onClose} className="mt-6 px-6 py-2 rounded-md text-sm font-medium text-[var(--primary-foreground)] bg-[var(--primary)] hover:opacity-90">Finalizar</button>
-                    </div>
-                );
-            default: return null;
-        }
+      }
     }
     
-    return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <Card className="w-full max-w-lg">
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-bold">Agendar Cita</h2>
-                    <button onClick={onClose} className="p-1 rounded-full hover:bg-[var(--background)]"><XIcon className="h-5 w-5"/></button>
-                </div>
-                {renderStep()}
-            </Card>
+    return dates;
+  };
+
+  const dates = generateDates();
+
+  // Verificar disponibilidad de horarios para una fecha
+  const getAvailableTimeSlots = (date: string): TimeSlot[] => {
+    const dayAppointments = appointments.filter(apt => apt.date === date);
+    
+    return timeSlots.map(time => {
+      const appointment = dayAppointments.find(apt => apt.time === time);
+      return {
+        time,
+        available: !appointment,
+        appointment
+      };
+    });
+  };
+
+  const handleDateSelect = (date: string) => {
+    setSelectedDate(date);
+    setSelectedTime('');
+    setCurrentStep(2);
+  };
+
+  const handleTimeSelect = (time: string) => {
+    setSelectedTime(time);
+    setCurrentStep(3);
+  };
+
+  const handleServiceSelect = (service: string) => {
+    setSelectedService(service);
+    setCurrentStep(4);
+  };
+
+  const handleSubmit = (formData: any) => {
+    const newAppointment: Appointment = {
+      id: Date.now().toString(),
+      date: selectedDate,
+      time: selectedTime,
+      service: selectedService,
+      clientName: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      description: formData.description,
+      status: 'pending'
+    };
+
+    setAppointments(prev => [...prev, newAppointment]);
+    setShowSuccess(true);
+    
+    // Resetear formulario
+    setTimeout(() => {
+      setShowSuccess(false);
+      setCurrentStep(1);
+      setSelectedDate('');
+      setSelectedTime('');
+      setSelectedService('');
+    }, 3000);
+  };
+
+  const getStepProgress = () => {
+    return (currentStep / 4) * 100;
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Hero Section */}
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h1 className="text-4xl md:text-6xl font-bold mb-6">
+            Agende su Consulta Legal
+          </h1>
+          <p className="text-xl md:text-2xl max-w-3xl mx-auto">
+            Seleccione la fecha y hora que mejor se adapte a su agenda para 
+            programar una consulta jurídica personalizada.
+          </p>
         </div>
-    );
+      </section>
+
+      {/* Progreso */}
+      <section className="py-12 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-10">
+            <div className="flex justify-between mb-2">
+              <div className="text-sm font-medium text-gray-500">Fecha</div>
+              <div className="text-sm font-medium text-gray-500">Hora</div>
+              <div className="text-sm font-medium text-gray-500">Servicio</div>
+              <div className="text-sm font-medium text-gray-500">Información Personal</div>
+            </div>
+            <div className="overflow-hidden h-2 mb-4 text-xs flex rounded bg-gray-200">
+              <div 
+                className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-blue-600 transition-all duration-300"
+                style={{ width: `${getStepProgress()}%` }}
+              ></div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            {/* Paso 1: Selección de fecha */}
+            {currentStep === 1 && (
+              <div className="p-6 md:p-8">
+                <h3 className="text-xl font-bold mb-6 flex items-center">
+                  <CalendarIcon className="text-blue-600 mr-2 w-6 h-6" />
+                  Seleccione una fecha
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {dates.map((dateInfo) => (
+                    <button
+                      key={dateInfo.date}
+                      onClick={() => handleDateSelect(dateInfo.date)}
+                      className="p-3 rounded-lg border text-center transition-colors border-gray-200 hover:border-blue-300 hover:bg-blue-50"
+                    >
+                      <p className="text-sm font-medium">{dateInfo.dayName}</p>
+                      <p className="text-lg font-bold">{dateInfo.day}</p>
+                      <p className="text-xs">{dateInfo.month}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Paso 2: Selección de hora */}
+            {currentStep === 2 && (
+              <div className="p-6 md:p-8">
+                <h3 className="text-xl font-bold mb-6 flex items-center">
+                  <ClockIcon className="text-blue-600 mr-2 w-6 h-6" />
+                  Seleccione una hora
+                </h3>
+                <div className="mb-4">
+                  <p className="text-gray-600 mb-2">
+                    Fecha seleccionada: {new Date(selectedDate).toLocaleDateString('es-ES', { 
+                      weekday: 'long', 
+                      year: 'numeric', 
+                      month: 'long', 
+                      day: 'numeric' 
+                    })}
+                  </p>
+                  <button
+                    onClick={() => setCurrentStep(1)}
+                    className="text-blue-600 hover:text-blue-800 text-sm"
+                  >
+                    ← Cambiar fecha
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                  {getAvailableTimeSlots(selectedDate).map((slot) => (
+                    <button
+                      key={slot.time}
+                      onClick={() => slot.available && handleTimeSelect(slot.time)}
+                      disabled={!slot.available}
+                      className={`p-3 rounded-lg border text-center transition-colors ${
+                        slot.available
+                          ? 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                          : 'border-gray-100 bg-gray-50 text-gray-400 cursor-not-allowed'
+                      }`}
+                    >
+                      {slot.time}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Paso 3: Selección de servicio */}
+            {currentStep === 3 && (
+              <div className="p-6 md:p-8">
+                <h3 className="text-xl font-bold mb-6 flex items-center">
+                  <UserIcon className="text-blue-600 mr-2 w-6 h-6" />
+                  Seleccione el servicio
+                </h3>
+                <div className="mb-4">
+                  <p className="text-gray-600 mb-2">
+                    Fecha: {new Date(selectedDate).toLocaleDateString('es-ES', { 
+                      weekday: 'long', 
+                      year: 'numeric', 
+                      month: 'long', 
+                      day: 'numeric' 
+                    })}
+                  </p>
+                  <p className="text-gray-600 mb-2">
+                    Hora: {selectedTime}
+                  </p>
+                  <button
+                    onClick={() => setCurrentStep(2)}
+                    className="text-blue-600 hover:text-blue-800 text-sm"
+                  >
+                    ← Cambiar hora
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {services.map((service) => (
+                    <button
+                      key={service}
+                      onClick={() => handleServiceSelect(service)}
+                      className="p-4 rounded-lg border border-gray-200 text-left hover:border-blue-300 hover:bg-blue-50 transition-colors"
+                    >
+                      {service}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Paso 4: Información personal */}
+            {currentStep === 4 && (
+              <div className="p-6 md:p-8">
+                <h3 className="text-xl font-bold mb-6 flex items-center">
+                  <UserIcon className="text-blue-600 mr-2 w-6 h-6" />
+                  Complete su información
+                </h3>
+                <div className="mb-4">
+                  <p className="text-gray-600 mb-2">
+                    Fecha: {new Date(selectedDate).toLocaleDateString('es-ES', { 
+                      weekday: 'long', 
+                      year: 'numeric', 
+                      month: 'long', 
+                      day: 'numeric' 
+                    })}
+                  </p>
+                  <p className="text-gray-600 mb-2">
+                    Hora: {selectedTime}
+                  </p>
+                  <p className="text-gray-600 mb-2">
+                    Servicio: {selectedService}
+                  </p>
+                  <button
+                    onClick={() => setCurrentStep(3)}
+                    className="text-blue-600 hover:text-blue-800 text-sm"
+                  >
+                    ← Cambiar servicio
+                  </button>
+                </div>
+                <AppointmentForm onSubmit={handleSubmit} />
+              </div>
+            )}
+
+            {/* Botones de navegación */}
+            {currentStep > 1 && currentStep < 4 && (
+              <div className="flex justify-end p-6 border-t border-gray-200">
+                <button
+                  onClick={() => setCurrentStep(prev => prev - 1)}
+                  className="bg-gray-200 text-gray-800 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors mr-3"
+                >
+                  Anterior
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Información adicional */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-12">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-800 mb-6">
+                Información Importante
+              </h2>
+              <div className="space-y-4">
+                <div className="flex items-start">
+                  <CheckCircleIcon className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
+                  <div>
+                    <h3 className="font-semibold text-gray-800">Primera Consulta Gratuita</h3>
+                    <p className="text-gray-600 text-sm">Su primera consulta es completamente gratuita</p>
+                  </div>
+                </div>
+                <div className="flex items-start">
+                  <CheckCircleIcon className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
+                  <div>
+                    <h3 className="font-semibold text-gray-800">Confidencialidad Garantizada</h3>
+                    <p className="text-gray-600 text-sm">Toda la información compartida está protegida por el secreto profesional</p>
+                  </div>
+                </div>
+                <div className="flex items-start">
+                  <CheckCircleIcon className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
+                  <div>
+                    <h3 className="font-semibold text-gray-800">Respuesta Rápida</h3>
+                    <p className="text-gray-600 text-sm">Recibirá confirmación de su cita en menos de 24 horas</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-3xl font-bold text-gray-800 mb-6">
+                Contacto Directo
+              </h2>
+              <div className="space-y-4">
+                <div className="flex items-center">
+                  <PhoneIcon className="w-5 h-5 text-blue-600 mr-3" />
+                  <div>
+                    <p className="font-semibold text-gray-800">Teléfono</p>
+                    <p className="text-gray-600">+593 988 835 269</p>
+                  </div>
+                </div>
+                <div className="flex items-center">
+                  <EnvelopeIcon className="w-5 h-5 text-blue-600 mr-3" />
+                  <div>
+                    <p className="font-semibold text-gray-800">Email</p>
+                    <p className="text-gray-600">alexip2@hotmail.com</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Modal de éxito */}
+      {showSuccess && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center">
+            <CheckCircleIcon className="w-16 h-16 text-green-500 mx-auto mb-4" />
+            <h3 className="text-2xl font-bold text-gray-800 mb-4">
+              ¡Cita Agendada Exitosamente!
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Su consulta ha sido programada. Recibirá una confirmación por email en las próximas 24 horas.
+            </p>
+            <button
+              onClick={() => setShowSuccess(false)}
+              className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Entendido
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
 
-const AppointmentDetailModal = ({ appointment, service, onClose, onUpdateStatus, onDelete }) => (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <Card className="w-full max-w-lg">
-            <div className="flex justify-between items-start">
-                <div>
-                    <h2 className="text-xl font-bold">{service?.name || 'Cita'}</h2>
-                    <p className="text-[var(--muted-foreground)]">{appointment.contactName}</p>
-                    <p className="text-sm text-[var(--muted-foreground)] mt-1">{format(new Date(appointment.dateTime), 'PPPPp', { locale: es })}</p>
-                </div>
-                <button onClick={onClose} className="p-2 -mt-2 -mr-2"><XIcon className="h-5 w-5"/></button>
-            </div>
-            <div className="mt-4">
-                <label className="text-sm font-medium">Actualizar Estado</label>
-                <div className="flex gap-2 mt-1">
-                    {(['confirmed', 'completed', 'cancelled'] as AppointmentStatus[]).map(status => (
-                        <button key={status} onClick={() => onUpdateStatus(appointment.id, status)} className={`px-3 py-1 text-sm rounded-md capitalize ${appointment.status === status ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)]'}`}>{status}</button>
-                    ))}
-                </div>
-            </div>
-            <div className="flex justify-end gap-3 pt-6 mt-4 border-t border-[var(--border)]">
-                <button onClick={() => onDelete(appointment.id)} className="px-4 py-2 rounded-md text-sm font-medium text-red-600 bg-red-100 hover:bg-red-200 dark:text-red-300 dark:bg-red-900/50 dark:hover:bg-red-900 flex items-center">
-                    <TrashIcon className="h-4 w-4 inline mr-2"/>Eliminar Cita
-                </button>
-                <button onClick={onClose} className="px-4 py-2 rounded-md text-sm font-medium text-[var(--primary-foreground)] bg-[var(--primary)] hover:opacity-90">Cerrar</button>
-            </div>
-        </Card>
-    </div>
-);
+// Componente del formulario de cita
+const AppointmentForm: React.FC<{ onSubmit: (data: any) => void }> = ({ onSubmit }) => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    description: ''
+  });
 
-interface CalendarPageProps {
-  onNavigate: (page: Page | PublicRoute | string, payload?: any) => void;
-  isLoggedIn: boolean;
-  userRole: UserRole;
-  navigationPayload?: any;
-  clearNavigationPayload?: () => void;
-}
-const CalendarPage: React.FC<CalendarPageProps> = ({ onNavigate, isLoggedIn, userRole, navigationPayload, clearNavigationPayload }) => {
-    const [currentDate, setCurrentDate] = useState(new Date());
-    const [services, setServices] = useState<CatalogItem[]>([]);
-    const [appointments, setAppointments] = useState<Appointment[]>([]);
-    const [isNewModalOpen, setIsNewModalOpen] = useState(false);
-    const [selectedDay, setSelectedDay] = useState<Date | null>(null);
-    const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
 
-    const isToday = (date: Date) => {
-        const today = new Date();
-        return date.getDate() === today.getDate() &&
-               date.getMonth() === today.getMonth() &&
-               date.getFullYear() === today.getFullYear();
-    };
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
 
-    const loadData = () => {
-        const catalogString = localStorage.getItem(CATALOG_KEY);
-        if(catalogString) {
-            const allItems: CatalogItem[] = JSON.parse(catalogString);
-            const schedulableItems = allItems.filter(item => (item.type === 'service' || item.type === 'consulta') && item.status === 'active');
-            setServices(schedulableItems);
-        }
-        
-        const storedAppointments = localStorage.getItem(APPOINTMENTS_KEY);
-        let allAppointments = storedAppointments ? JSON.parse(storedAppointments).map(a => ({...a, dateTime: new Date(a.dateTime)})) : [];
-        
-        if (userRole === 'client') {
-            // In a real app, this would filter by a logged-in user's ID.
-            // We simulate this by filtering for a specific name.
-            allAppointments = allAppointments.filter(a => a.contactName === 'Cliente de Ejemplo');
-        }
-        setAppointments(allAppointments);
-    };
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div>
+        <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+          Nombre Completo *
+        </label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          value={formData.name}
+          onChange={handleInputChange}
+          required
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="Su nombre completo"
+        />
+      </div>
 
-    useEffect(() => {
-        loadData();
-    }, [userRole]);
-    
-    useEffect(() => {
-        if (navigationPayload?.fromCheckout) {
-            setSelectedDay(new Date()); // Set a default day to open modal
-            setIsNewModalOpen(true);
-        }
-    }, [navigationPayload]);
-
-    const saveAppointments = (newAppointments: Appointment[]) => {
-        // In a real app, we'd only save/update the appointments for the current user or all if admin.
-        // For this localStorage simulation, we'll read all, modify, and write all back.
-        const allStoredAppointments = JSON.parse(localStorage.getItem(APPOINTMENTS_KEY) || '[]');
-        const updatedAppointments = allStoredAppointments.filter(a => !newAppointments.some(na => na.id === a.id));
-        const finalAppointments = [...updatedAppointments, ...newAppointments];
-        
-        setAppointments(userRole === 'client' ? newAppointments : finalAppointments);
-        localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(finalAppointments));
-        loadData(); // Re-load and re-filter
-    };
-
-    const handleOpenNewModal = (day: Date) => {
-        if (!isLoggedIn) {
-            alert("Por favor, inicie sesión para agendar una cita.");
-            onNavigate('login');
-            return;
-        }
-        setSelectedDay(day);
-        setIsNewModalOpen(true);
-    };
-
-    const handleCloseNewModal = () => {
-        setIsNewModalOpen(false);
-        clearNavigationPayload?.();
-    };
-
-    const handleSaveAppointment = (newAppointmentData) => {
-        const newAppointment: Appointment = {
-            id: `appt_${Date.now()}`,
-            status: 'confirmed',
-            ...newAppointmentData
-        };
-        const allStoredAppointments = JSON.parse(localStorage.getItem(APPOINTMENTS_KEY) || '[]');
-        saveAppointments([...allStoredAppointments, newAppointment]);
-    };
-
-    const handleUpdateStatus = (id: string, status: AppointmentStatus) => {
-        const allStoredAppointments = JSON.parse(localStorage.getItem(APPOINTMENTS_KEY) || '[]');
-        const updated = allStoredAppointments.map(a => a.id === id ? { ...a, status } : a);
-        saveAppointments(updated);
-        setSelectedAppointment(null);
-    };
-
-    const handleDeleteAppointment = (id: string) => {
-        if(window.confirm('¿Estás seguro de que quieres eliminar esta cita permanentemente?')) {
-            const allStoredAppointments = JSON.parse(localStorage.getItem(APPOINTMENTS_KEY) || '[]');
-            const updated = allStoredAppointments.filter(a => a.id !== id);
-            saveAppointments(updated);
-            setSelectedAppointment(null);
-        }
-    };
-    
-    const startOfMonthDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-    const start = add(startOfMonthDate, { days: -((startOfMonthDate.getDay() + 6) % 7) });
-    const end = endOfWeek(endOfMonth(currentDate), { weekStartsOn: 1 });
-    const days = eachDayOfInterval({ start, end });
-    const weekdays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-
-    const getAppointmentsForDay = (day: Date) => {
-        return appointments.filter(a => format(new Date(a.dateTime), 'yyyy-MM-dd') === format(day, 'yyyy-MM-dd')).sort((a,b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime());
-    };
-
-    return (
-        <div className="space-y-6 h-full flex flex-col p-4 sm:p-6 lg:p-8">
-             {isNewModalOpen && selectedDay && <NewAppointmentModal day={selectedDay} services={services} onClose={handleCloseNewModal} onSave={handleSaveAppointment} navigationPayload={navigationPayload} onLoginRedirect={() => onNavigate('login')} />}
-             {selectedAppointment && userRole === 'admin' && (
-                <AppointmentDetailModal 
-                    appointment={selectedAppointment}
-                    service={services.find(s => s.id === selectedAppointment.serviceId)}
-                    onClose={() => setSelectedAppointment(null)}
-                    onUpdateStatus={handleUpdateStatus}
-                    onDelete={handleDeleteAppointment}
-                />
-             )}
-            <div className="flex justify-between items-center">
-                <div>
-                    <h1 className="text-3xl font-bold flex items-center font-serif">
-                        <CalendarIcon className="h-8 w-8 mr-3"/> Calendario y Citas
-                    </h1>
-                    <p className="mt-1 text-[var(--muted-foreground)]">Gestiona tus servicios y citas en un solo lugar.</p>
-                </div>
-                {isLoggedIn && (
-                  <button onClick={() => handleOpenNewModal(new Date())} className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
-                      <PlusIcon className="h-5 w-5 mr-2"/>
-                      Agendar Cita
-                  </button>
-                )}
-            </div>
-
-            <div className="flex-grow flex gap-6 overflow-hidden">
-                <main className="w-full lg:w-3/4 flex-shrink flex flex-col">
-                    <Card className="flex-grow flex flex-col">
-                        <div className="flex justify-between items-center mb-4">
-                            <button onClick={() => setCurrentDate(d => add(d, { months: -1 }))} className="p-2 rounded-full hover:bg-[var(--background)]"><ChevronLeftIcon className="h-5 w-5"/></button>
-                            <h2 className="text-xl font-bold capitalize font-serif">{format(currentDate, 'LLLL yyyy', { locale: es })}</h2>
-                            <button onClick={() => setCurrentDate(d => add(d, { months: 1 }))} className="p-2 rounded-full hover:bg-[var(--background)]"><ChevronRightIcon className="h-5 w-5"/></button>
-                        </div>
-                        <div className="grid grid-cols-7 flex-grow">
-                             {weekdays.map(day => <div key={day} className="text-center py-2 text-sm font-semibold border-b-2 border-[var(--border)]">{day}</div>)}
-                             {days.map(day => {
-                                const appointmentsForDay = getAppointmentsForDay(day);
-                                return (
-                                    <div 
-                                        key={day.toString()} 
-                                        className={`p-1 md:p-2 border-t border-r border-[var(--border)] flex flex-col ${isSameMonth(day, currentDate) ? '' : 'bg-[var(--background)] text-[var(--muted-foreground)]'} relative group hover:bg-[var(--card)] transition-colors`}
-                                    >
-                                        <div className="flex justify-between items-center">
-                                            <span className={`text-xs md:text-base font-semibold ${isToday(day) ? 'border-2 border-[var(--accent-color)] rounded-full h-6 w-6 flex items-center justify-center' : ''}`}>{format(day, 'd')}</span>
-                                            <button onClick={() => handleOpenNewModal(day)} className="p-1 rounded-full text-[var(--muted-foreground)] bg-secondary opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <PlusIcon className="h-3 w-3" />
-                                            </button>
-                                        </div>
-                                        <div className="flex-grow overflow-y-auto text-xs mt-1 space-y-1 pr-1">
-                                            {appointmentsForDay.map(appt => {
-                                                const service = services.find(s => s.id === appt.serviceId);
-                                                return (
-                                                    <div key={appt.id} onClick={() => userRole === 'admin' && setSelectedAppointment(appt)} title={`${format(new Date(appt.dateTime), 'HH:mm')} - ${appt.contactName} (${service?.name})`} className={`p-1 rounded flex items-center text-white ${userRole === 'admin' ? 'cursor-pointer' : ''} bg-[var(--calendar-available)]`}>
-                                                        <span className="font-semibold mr-1">{format(new Date(appt.dateTime), 'HH:mm')}</span>
-                                                        <span className="truncate">{appt.contactName}</span>
-                                                    </div>
-                                                )
-                                            })}
-                                        </div>
-                                    </div>
-                                )
-                             })}
-                        </div>
-                    </Card>
-                </main>
-                <aside className="w-full lg:w-1/4 flex-shrink-0 hidden lg:block">
-                     <Card>
-                        <h2 className="text-xl font-bold mb-4 font-serif">Servicios</h2>
-                        <div className="space-y-3">
-                            {services.filter(s => s.status === 'active').map(service => (
-                                <div key={service.id} className="p-3 bg-[var(--background)] rounded-lg border-l-4" style={{ borderColor: service.color || 'var(--accent-color)' }}>
-                                    <p className="font-semibold">{service.name}</p>
-                                    <p className="text-sm text-[var(--muted-foreground)]">{service.duration ? `${service.duration} min` : (service.durationText || '')} - ${service.price}</p>
-                                </div>
-                            ))}
-                        </div>
-                        {isLoggedIn && userRole === 'admin' && (
-                          <button onClick={() => onNavigate('products')} className="w-full mt-4 text-sm py-2 bg-[var(--background)] rounded hover:opacity-80">
-                              Gestionar Servicios
-                          </button>
-                        )}
-                    </Card>
-                </aside>
-            </div>
+      <div className="grid md:grid-cols-2 gap-6">
+        <div>
+          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+            Email *
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value={formData.email}
+            onChange={handleInputChange}
+            required
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="su@email.com"
+          />
         </div>
-    );
+
+        <div>
+          <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+            Teléfono
+          </label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            value={formData.phone}
+            onChange={handleInputChange}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="+593 98 XXX XXXX"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+          Descripción del Caso
+        </label>
+        <textarea
+          id="description"
+          name="description"
+          value={formData.description}
+          onChange={handleInputChange}
+          rows={4}
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="Describa brevemente su caso o consulta legal..."
+        />
+      </div>
+
+      <button
+        type="submit"
+        className="w-full bg-blue-600 text-white py-4 px-6 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors"
+      >
+        Confirmar Cita
+      </button>
+    </form>
+  );
 };
 
 export default CalendarPage;

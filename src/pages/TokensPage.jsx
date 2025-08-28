@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { FaCoins, FaArrowRight, FaCreditCard, FaShieldAlt, FaCheck } from 'react-icons/fa';
+import { FaCoins, FaArrowRight, FaCreditCard, FaLock, FaCheck } from 'react-icons/fa';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 
@@ -267,7 +267,7 @@ const TokensPage = () => {
                     
                     <div className="mt-6 space-y-4">
                       <div className="flex items-center">
-                        <FaShieldAlt className="text-green-500 mr-2" />
+                        <FaLock className="text-green-500 mr-2" />
                         <span className="text-sm text-gray-600">Pago seguro garantizado</span>
                       </div>
                       <div className="flex items-center">

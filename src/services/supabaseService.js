@@ -6,7 +6,6 @@
  * Versión mejorada con soporte para autenticación social (Google, Facebook).
  */
 import { createClient } from '@supabase/supabase-js';
-import { globalConfig } from '../config/globalConfig';
 
 // Importar configuración centralizada
 import { supabaseConfig, getBaseUrl, isProduction } from '../config/appConfig';
@@ -22,7 +21,10 @@ let isInitializing = false;
 let initCallCount = 0;
 
 // Usar la configuración centralizada
-const globalConfig = import.meta.env;
+const supabaseUrl = supabaseConfig.url;
+const supabaseKey = (typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_KEY : 
+                     (typeof window !== 'undefined' ? window.__ENV__?.VITE_SUPABASE_KEY : null)) || 
+                     supabaseConfig.key;
 
 // Determinar si estamos en un entorno con problemas CORS (Cloudflare Workers)
 const shouldUseProxyWorker = () => {
@@ -202,7 +204,8 @@ const createFallbackClient = () => {
  * Solución definitiva para el problema de "Multiple GoTrueClient instances"
  */
 export const getSupabaseClient = () => {
-  // Usar la configuración global importada al inicio del archivo
+  // Acceder a configuración global (si existe)
+  const globalConfig = typeof window !== 'undefined' ? window.__ENV__ : {};
   
   // Prevenir completamente múltiples instancias si la configuración global lo indica
   if (typeof window !== 'undefined' && window.GLOBAL_SUPABASE_CLIENT) {
@@ -250,28 +253,35 @@ export const getSupabaseClient = () => {
     if (typeof window !== 'undefined') {
       window.GLOBAL_SUPABASE_CLIENT = supabaseClientInstance;
       window.SUPABASE_CLIENT_INITIALIZED = true;
-      window.SUPABASE_CLIENT_INSTANCE_ID = instanceId;
     }
-    
-    // Monitorear el ciclo de vida de la aplicación para prevenir problemas
-    if (typeof window !== 'undefined') {
-      window.addEventListener('beforeunload', () => {
-        // Limpiar referencias antes de descargar la página
-        window.GLOBAL_SUPABASE_CLIENT = null;
-        window.SUPABASE_CLIENT_INITIALIZED = false;
-      });
+
+    // Verificar configuración antes de crear cliente
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || globalConfig.SUPABASE_URL;
+    const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY || globalConfig.SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseKey || supabaseUrl.includes('your-project') || supabaseKey.includes('your-anon-key')) {
+      console.warn('Configuración de Supabase no válida, usando cliente de fallback');
+      return {
+        client: createFallbackClient(),
+        instanceId: 'fallback'
+      };
     }
-    
-    // Liberar flag de inicialización
-    isInitializing = false;
-    
-    return supabaseClientInstance;
+
+    // Si no hay instancia, crear una nueva
+    if (!supabaseClientInstance) {
+      createSupabaseClient();
+    }
+
+    return {
+      client: supabaseClientInstance,
+      instanceId: currentInstanceId
+    };
   } catch (error) {
-    console.error('Error crítico al crear cliente Supabase:', error);
-    isInitializing = false;
-    
-    // En caso de error, crear un cliente simulado que no cause errores
-    return createFallbackClient();
+    console.warn('Usando cliente de fallback para Supabase');
+    return {
+      client: createFallbackClient(),
+      instanceId: 'fallback'
+    };
   }
 };
 
@@ -312,13 +322,20 @@ export const supabase = new Proxy({}, {
 if (typeof window !== 'undefined') {
   try {
     console.log('Verificando conexión con Supabase...');
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (error) {
-        console.warn('Error de conexión con Supabase:', error.message);
-      } else {
-        console.log('Conexión con Supabase establecida correctamente');
-      }
-    });
+    const client = getSupabaseClient();
+    if (client && client.auth && typeof client.auth.getSession === 'function') {
+      client.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          console.warn('Error de conexión con Supabase:', error.message);
+        } else {
+          console.log('Conexión con Supabase establecida correctamente');
+        }
+      }).catch(err => {
+        console.warn('Error en verificación de sesión Supabase:', err);
+      });
+    } else {
+      console.warn('Cliente Supabase no disponible, usando modo fallback');
+    }
   } catch (e) {
     console.error('Error al verificar conexión con Supabase:', e);
   }

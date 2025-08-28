@@ -2,7 +2,7 @@ import { Fragment, useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Disclosure, Menu, Transition, Popover } from '@headlessui/react';
 import { Bars3Icon, XMarkIcon, ChevronDownIcon, UserIcon } from '@heroicons/react/24/outline';
-import { FaUsers, FaHandshake, FaComments, FaGavel, FaBook, FaShieldAlt, FaFileContract, FaFileAlt, FaUserTie, FaWhatsapp, FaPhone, FaEnvelope, FaUserPlus, FaSignInAlt, FaLock } from 'react-icons/fa';
+import { FaUsers, FaHandshake, FaComments, FaGavel, FaBook, FaShieldAltAlt, FaFileContract, FaFileAlt, FaUserTie, FaWhatsapp, FaPhone, FaEnvelope, FaUserPlus, FaSignInAlt, FaLock } from 'react-icons/fa';
 import { authService, dataService } from '../../services/apiService';
 
 const mainNavigation = [
@@ -41,7 +41,7 @@ const comunidadSubmenu = [
 
 // Nuevo submenú para Políticas y Seguridad
 const policySubmenu = [
-  { name: 'Política de Privacidad', href: '/privacidad', current: false, icon: <FaShieldAlt className="text-gray-500" /> },
+  { name: 'Política de Privacidad', href: '/privacidad', current: false, icon: <FaShieldAltAlt className="text-gray-500" /> },
   { name: 'Términos y Condiciones', href: '/terminos', current: false, icon: <FaFileContract className="text-gray-500" /> },
   { name: 'Seguridad', href: '/seguridad', current: false, icon: <FaLock className="text-gray-500" /> },
 ];
@@ -105,7 +105,7 @@ function Navbar() {
     href: '#', 
     current: location.pathname === '/privacidad' || location.pathname === '/terminos' || location.pathname === '/seguridad', 
     hasSubmenu: true, 
-    icon: <FaShieldAlt className="text-blue-600" /> 
+    icon: <FaShieldAltAlt className="text-blue-600" /> 
   }];
 
   return (

@@ -1,7 +1,13 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 
-const LoadingSpinner = ({ size = 'medium', color = 'blue', fullScreen = false }) => {
-  // Configuración de tamaños
+const LoadingSpinner = ({ 
+  size = 'medium', 
+  color = 'blue', 
+  fullScreen = false, 
+  message = 'Cargando...',
+  showMessage = true 
+}) => {
   const sizeClasses = {
     small: 'h-8 w-8 border-2',
     medium: 'h-12 w-12 border-3',
@@ -9,32 +15,55 @@ const LoadingSpinner = ({ size = 'medium', color = 'blue', fullScreen = false })
     xl: 'h-24 w-24 border-4'
   };
 
-  // Configuración de colores
   const colorClasses = {
     blue: 'border-blue-500',
     red: 'border-red-500',
     green: 'border-green-500',
     yellow: 'border-yellow-500',
+    purple: 'border-purple-500',
+    indigo: 'border-indigo-500',
     gray: 'border-gray-500',
     white: 'border-white'
   };
 
-  // Determinar las clases específicas
   const spinnerSize = sizeClasses[size] || sizeClasses.medium;
   const spinnerColor = colorClasses[color] || colorClasses.blue;
 
-  // Componente spinner con o sin pantalla completa
+  const SpinnerContent = () => (
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="flex flex-col items-center justify-center gap-4"
+    >
+      <div className={`animate-spin rounded-full ${spinnerSize} border-t-transparent ${spinnerColor}`}></div>
+      {showMessage && message && (
+        <motion.p 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="text-sm text-gray-600 font-medium"
+        >
+          {message}
+        </motion.p>
+      )}
+    </motion.div>
+  );
+
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50 z-50">
-        <div className={`animate-spin rounded-full ${spinnerSize} border-t-transparent ${spinnerColor}`}></div>
-      </div>
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="fixed inset-0 flex items-center justify-center bg-white bg-opacity-90 backdrop-blur-sm z-50"
+      >
+        <SpinnerContent />
+      </motion.div>
     );
   }
 
   return (
-    <div className="flex items-center justify-center p-4">
-      <div className={`animate-spin rounded-full ${spinnerSize} border-t-transparent ${spinnerColor}`}></div>
+    <div className="flex items-center justify-center p-8">
+      <SpinnerContent />
     </div>
   );
 };

@@ -1,235 +1,311 @@
-# Sistema Legal Profesional - Portal Web Completo
+# 🏛️ Abogado Wilson Ipiales - Sistema Legal Profesional
 
-## 🚀 Descripción
-
-Sistema web profesional completo para gestión legal, desarrollado con React, TypeScript y Tailwind CSS. Integra funcionalidades de consultas legales, cursos, e-commerce, gestión de clientes y dashboards administrativos.
+Sistema web completo y profesional para la gestión legal del Abogado Wilson Alexander Ipiales Guerron, con más de 15 años de experiencia en derecho ecuatoriano.
 
 ## ✨ Características Principales
 
-### 🏠 Páginas Principales
-- **Homepage**: Landing page profesional con servicios destacados
-- **Servicios**: Catálogo completo de servicios legales
-- **Blog**: Sistema de blog con artículos legales
-- **Contacto**: Formulario de contacto y información
-- **Acerca de**: Información de la firma legal
-- **Políticas**: Términos de servicio y política de privacidad
+### 🎯 **Sistema de Servicios Legales**
+- **Derecho Penal**: Defensa especializada en casos penales
+- **Derecho Civil**: Resolución de conflictos civiles y patrimoniales
+- **Derecho Comercial**: Asesoría legal empresarial
+- **Derecho de Tránsito**: Defensa en infracciones y accidentes
+- **Derecho Aduanero**: Representación en trámites aduaneros
+- **Derecho Laboral**: Asesoría en relaciones laborales
+- **Cobro de Deudas**: Gestión efectiva de recuperación
+- **Acciones Constitucionales**: Protección de derechos fundamentales
 
-### 🛒 E-commerce Completo
-- **Catálogo de Productos**: Ebooks, masterclass y productos digitales
-- **Carrito de Compras**: Sistema funcional con persistencia local
-- **Checkout**: Proceso de pago integrado
-- **Mis Compras**: Historial de compras del usuario
-- **Descargas**: Acceso a productos digitales comprados
+### 🚀 **Funcionalidades Avanzadas**
+- **Sistema de Citas**: Calendario inteligente para agendar consultas
+- **Blog Legal**: Contenido especializado y actualizado
+- **Planes de Suscripción**: 3 niveles (Básico, Intermedio, Premium)
+- **Dashboard Administrativo**: Gestión completa de clientes y casos
+- **Sistema de Pagos**: Integración con pasarelas de pago
+- **Consultas Legales**: Base de datos de procesos judiciales
+- **E-commerce**: Cursos, eBooks y servicios legales
+- **Sistema de Usuarios**: Roles y permisos diferenciados
 
-### 📚 Sistema de Cursos
-- **Catálogo de Cursos**: Cursos de derecho civil, penal, comercial
-- **Progreso del Usuario**: Seguimiento del avance en cursos
-- **Lecciones**: Contenido estructurado por módulos
-- **Mis Cursos**: Dashboard personal de cursos inscritos
-
-### 📅 Sistema de Citas
-- **Calendario**: Programación de consultas legales
-- **Agendamiento**: Reserva de citas en línea
-- **Gestión de Citas**: Administración de horarios y disponibilidad
-- **Recordatorios**: Notificaciones de citas programadas
-
-### 👥 Gestión de Usuarios
-- **Registro/Login**: Sistema de autenticación completo
-- **Perfil de Usuario**: Gestión de información personal
-- **Dashboard Cliente**: Panel personal con resumen de actividad
-- **Dashboard Admin**: Panel administrativo completo
-
-### 📊 Dashboards Administrativos
-- **Vista General**: Estadísticas principales del sistema
-- **Gestión de Clientes**: Administración de base de clientes
-- **Ventas**: Análisis de ventas y productos
-- **Calendario**: Gestión de citas y consultas
-- **Productos**: Administración del catálogo
-- **Cursos**: Gestión de contenido educativo
-- **Blog**: Editor de contenido y artículos
-- **Configuración**: Ajustes del sistema
-
-### 🔧 Funcionalidades Técnicas
-- **Responsive Design**: Optimizado para todos los dispositivos
-- **Tema Oscuro/Claro**: Sistema de temas personalizable
-- **Persistencia Local**: Datos guardados en localStorage
-- **Context API**: Gestión de estado global
-- **TypeScript**: Tipado estático para mayor robustez
-- **Tailwind CSS**: Framework de estilos moderno
+### 💼 **Herramientas Profesionales**
+- **Constructor de Sitios**: Editor visual tipo WordPress
+- **Gestión de Contenido**: CMS robusto para contenido legal
+- **Analytics**: Métricas de rendimiento y conversión
+- **CRM Integrado**: Gestión de clientes y casos
+- **Sistema de Notificaciones**: Email y WhatsApp automáticos
 
 ## 🛠️ Tecnologías Utilizadas
 
-### Frontend
-- **React 18.2.0**: Biblioteca de interfaz de usuario
-- **TypeScript 4.9.3**: Tipado estático
-- **Vite 4.1.0**: Build tool y servidor de desarrollo
-- **Tailwind CSS 3.2.7**: Framework de CSS utilitario
-- **React Router DOM 6.8.0**: Enrutamiento de la aplicación
+- **Frontend**: React 18 + TypeScript + Vite
+- **Backend**: Node.js + Express + Prisma
+- **Base de Datos**: PostgreSQL + Supabase
+- **Autenticación**: Supabase Auth + JWT
+- **Estilos**: Tailwind CSS + Heroicons
+- **Estado**: React Context + Hooks
+- **Rutas**: React Router DOM
+- **Deploy**: Cloudflare Workers + Pages
 
-### UI/UX
-- **Headless UI**: Componentes de interfaz accesibles
-- **Heroicons**: Iconografía moderna
-- **Lucide React**: Iconos adicionales
-- **Framer Motion**: Animaciones fluidas
-- **Recharts**: Gráficos y visualizaciones
+## 📋 Requisitos del Sistema
 
-### Estado y Formularios
-- **React Context API**: Gestión de estado global
-- **React Hook Form**: Manejo de formularios
-- **Zod**: Validación de esquemas
-- **React Hot Toast**: Notificaciones
+- **Node.js**: Versión 18.0 o superior
+- **npm**: Versión 8.0 o superior
+- **Git**: Para clonar el repositorio
+- **Navegador**: Chrome, Firefox, Safari, Edge (versiones recientes)
 
-### Utilidades
-- **Axios**: Cliente HTTP
-- **Date-fns**: Manipulación de fechas
-- **Lodash**: Utilidades de JavaScript
-- **UUID**: Generación de identificadores únicos
+## 🚀 Instalación y Configuración
 
-## 🚀 Instalación y Uso
-
-### Prerrequisitos
-- Node.js 16+ 
-- npm 8+
-
-### Instalación
+### 1. **Clonar el Repositorio**
 ```bash
-# Clonar el repositorio
-git clone <repository-url>
-cd sistema-legal-profesional
+git clone https://github.com/tu-usuario/abogado-wilson-ipiales.git
+cd abogado-wilson-ipiales
+```
 
-# Instalar dependencias
+### 2. **Instalar Dependencias**
+```bash
 npm install
+```
 
-# Iniciar servidor de desarrollo
+### 3. **Configurar Variables de Entorno**
+Crear archivo `.env.local` en la raíz del proyecto:
+
+```env
+# Supabase Configuration
+SUPABASE_URL=https://tu-proyecto.supabase.co
+SUPABASE_KEY=tu-clave-anonima-supabase
+
+# Database Configuration
+DATABASE_URL="postgresql://usuario:password@localhost:5432/abogado_db"
+
+# JWT Configuration
+JWT_SECRET=tu-clave-secreta-jwt-super-segura
+
+# Cloudflare Configuration
+CLOUDFLARE_ACCOUNT_ID=tu-account-id
+CLOUDFLARE_API_TOKEN=tu-api-token
+
+# CORS Configuration
+CORS_ORIGIN=http://localhost:3000
+
+# Notion Integration (Opcional)
+NOTION_API_KEY=tu-notion-api-key
+NOTION_DATABASE_ID=tu-notion-database-id
+```
+
+### 4. **Configurar Base de Datos**
+```bash
+# Generar cliente Prisma
+npx prisma generate
+
+# Ejecutar migraciones
+npx prisma migrate dev
+
+# Poblar base de datos con datos iniciales
+npx prisma db seed
+```
+
+### 5. **Iniciar Aplicación**
+```bash
+# Modo desarrollo
 npm run dev
-```
 
-### Scripts Disponibles
-```bash
-npm run dev          # Servidor de desarrollo
-npm run build        # Construir para producción
-npm run preview      # Vista previa de producción
-npm run start        # Servidor en puerto 3000
-```
-
-## 📁 Estructura del Proyecto
-
-```
-src/
-├── components/          # Componentes reutilizables
-│   ├── Dashboard/      # Dashboards administrativos
-│   ├── Cart/          # Componentes del carrito
-│   ├── Services/      # Componentes de servicios
-│   └── ui/            # Componentes de interfaz
-├── pages/              # Páginas de la aplicación
-├── context/            # Contextos de React
-├── data/               # Datos estáticos y mock
-├── services/           # Servicios y APIs
-├── types/              # Definiciones de TypeScript
-├── utils/              # Utilidades y helpers
-├── layouts/            # Layouts de la aplicación
-└── assets/             # Recursos estáticos
-```
-
-## 🎯 Funcionalidades por Rol
-
-### 👤 Usuario Cliente
-- Registro y autenticación
-- Explorar servicios legales
-- Comprar productos digitales
-- Inscribirse en cursos
-- Agendar consultas
-- Acceder a dashboard personal
-- Descargar productos comprados
-
-### 👨‍💼 Administrador
-- Dashboard administrativo completo
-- Gestión de clientes
-- Administración de productos
-- Gestión de cursos
-- Análisis de ventas
-- Configuración del sistema
-- Gestión de citas
-
-## 🔐 Autenticación y Seguridad
-
-- Sistema de login/registro
-- Contextos de autenticación
-- Protección de rutas
-- Gestión de tokens
-- Sistema de créditos
-- Roles de usuario
-
-## 📱 Responsive Design
-
-- Mobile-first approach
-- Breakpoints optimizados
-- Componentes adaptativos
-- Navegación móvil
-- Touch-friendly interfaces
-
-## 🌙 Temas y Personalización
-
-- Tema claro/oscuro
-- Variables CSS personalizables
-- Componentes temáticos
-- Transiciones suaves
-- Accesibilidad mejorada
-
-## 🚀 Despliegue
-
-### Desarrollo Local
-```bash
-npm run dev
-# Acceder a http://localhost:5173
-```
-
-### Producción
-```bash
+# Modo producción
 npm run build
 npm run preview
 ```
 
-## 📊 Estado del Proyecto
+## 🌐 Acceso a la Aplicación
 
-✅ **Completado:**
-- Estructura base del proyecto
-- Sistema de autenticación
-- Dashboards administrativos
-- Sistema de carrito de compras
-- Gestión de productos
-- Sistema de cursos
-- Calendario de citas
-- Blog y contenido
-- Responsive design
+- **URL Local**: http://localhost:3000
+- **Dashboard Admin**: http://localhost:3000/dashboard/admin
+- **Dashboard Cliente**: http://localhost:3000/dashboard/client
 
-🔄 **En Desarrollo:**
-- Integración con APIs reales
-- Sistema de pagos
-- Notificaciones push
-- Analytics avanzados
+## 👥 Roles de Usuario
+
+### **Administrador**
+- Gestión completa de servicios y productos
+- Administración de usuarios y clientes
+- Análisis y reportes del sistema
+- Configuración de planes y precios
+- Gestión de citas y consultas
+
+### **Cliente**
+- Acceso a servicios según plan contratado
+- Agendar consultas legales
+- Acceso a cursos y eBooks
+- Historial de consultas y pagos
+- Perfil personal actualizable
+
+### **Visitante**
+- Navegación por servicios
+- Lectura de blog legal
+- Contacto y formularios
+- Información de planes
+
+## 📱 Páginas Principales
+
+### **Públicas**
+- **Inicio**: Landing page principal con servicios destacados
+- **Servicios**: Catálogo completo de servicios legales
+- **Blog**: Artículos especializados en derecho
+- **Planes**: Comparación de planes de suscripción
+- **Contacto**: Formularios y información de contacto
+- **Sobre Nosotros**: Información del abogado y equipo
+
+### **Dashboard**
+- **Panel Principal**: Resumen de actividades y métricas
+- **Gestión de Citas**: Calendario y programación
+- **Clientes**: Base de datos de clientes
+- **Casos**: Seguimiento de casos legales
+- **Documentos**: Biblioteca de documentos legales
+- **Configuración**: Ajustes del perfil y sistema
+
+## 🔧 Configuración Avanzada
+
+### **Personalización de Estilos**
+```bash
+# Editar configuración de Tailwind
+nano tailwind.config.js
+
+# Compilar CSS personalizado
+npm run build:css
+```
+
+### **Configuración de Base de Datos**
+```bash
+# Acceder a Prisma Studio
+npx prisma studio
+
+# Verificar estado de la base de datos
+npx prisma db pull
+
+# Generar nueva migración
+npx prisma migrate dev --name nombre_migracion
+```
+
+### **Configuración de Supabase**
+1. Crear proyecto en [supabase.com](https://supabase.com)
+2. Configurar autenticación y políticas RLS
+3. Crear tablas según schema de Prisma
+4. Configurar webhooks para notificaciones
+
+## 📊 Estructura del Proyecto
+
+```
+src/
+├── components/          # Componentes reutilizables
+│   ├── Dashboard/      # Componentes del dashboard
+│   ├── Forms/          # Formularios del sistema
+│   └── UI/            # Componentes de interfaz
+├── pages/              # Páginas de la aplicación
+│   ├── Dashboard/      # Páginas del dashboard
+│   └── Public/         # Páginas públicas
+├── context/            # Contextos de React
+├── hooks/              # Hooks personalizados
+├── services/           # Servicios y APIs
+├── types/              # Tipos TypeScript
+├── utils/              # Utilidades y helpers
+└── styles/             # Estilos globales
+```
+
+## 🚀 Despliegue
+
+### **Despliegue en Cloudflare**
+```bash
+# Instalar Wrangler CLI
+npm install -g wrangler
+
+# Configurar proyecto
+wrangler login
+wrangler config
+
+# Desplegar
+wrangler publish
+```
+
+### **Despliegue en Vercel**
+```bash
+# Instalar Vercel CLI
+npm install -g vercel
+
+# Desplegar
+vercel --prod
+```
+
+### **Despliegue en Netlify**
+```bash
+# Construir proyecto
+npm run build
+
+# Desplegar carpeta dist/
+# Arrastrar a Netlify o usar CLI
+```
+
+## 🔒 Seguridad
+
+- **Autenticación JWT** con refresh tokens
+- **Políticas RLS** en Supabase
+- **Validación de entrada** con Zod
+- **CORS configurado** para producción
+- **Rate limiting** en APIs
+- **Encriptación** de datos sensibles
+
+## 📈 Monitoreo y Analytics
+
+- **Logs de aplicación** con Winston
+- **Métricas de rendimiento** con Vite
+- **Error tracking** con Sentry (opcional)
+- **Analytics de usuario** con Google Analytics
+- **Monitoreo de base de datos** con Prisma
+
+## 🧪 Testing
+
+```bash
+# Ejecutar tests unitarios
+npm run test
+
+# Ejecutar tests de integración
+npm run test:integration
+
+# Ejecutar tests E2E
+npm run test:e2e
+
+# Coverage report
+npm run test:coverage
+```
+
+## 📚 Documentación Adicional
+
+- **API Reference**: `/docs/api.md`
+- **Guía de Usuario**: `/docs/user-guide.md`
+- **Manual de Administrador**: `/docs/admin-manual.md`
+- **Troubleshooting**: `/docs/troubleshooting.md`
 
 ## 🤝 Contribución
 
 1. Fork el proyecto
-2. Crea una rama para tu feature
-3. Commit tus cambios
-4. Push a la rama
-5. Abre un Pull Request
+2. Crear rama para feature (`git checkout -b feature/AmazingFeature`)
+3. Commit cambios (`git commit -m 'Add some AmazingFeature'`)
+4. Push a la rama (`git push origin feature/AmazingFeature`)
+5. Abrir Pull Request
 
 ## 📄 Licencia
 
-Este proyecto está bajo la Licencia MIT. Ver el archivo `LICENSE` para más detalles.
+Este proyecto está bajo la Licencia MIT. Ver `LICENSE` para más detalles.
 
 ## 📞 Soporte
 
-Para soporte técnico o consultas:
-- Email: soporte@firmalegal.com
-- Teléfono: +593 XX XXX XXXX
-- Horario: Lunes a Viernes 9:00 - 18:00
+- **Email**: alexip2@hotmail.com
+- **WhatsApp**: +593 988 835 269
+- **Oficina**: Juan José Flores 4-73 y Vicente Rocafuerte, Ibarra, Ecuador
+- **Horarios**: Lunes a Viernes 8:00 AM - 6:00 PM
+
+## 🙏 Agradecimientos
+
+- **Supabase** por la infraestructura backend
+- **Vercel/Cloudflare** por el hosting
+- **Tailwind CSS** por el sistema de diseño
+- **React Team** por el framework frontend
+- **Comunidad Open Source** por las librerías utilizadas
 
 ---
 
-**Desarrollado con ❤️ por el equipo de desarrollo legal** 
-# 1
-# 1
+**Desarrollado con ❤️ para el Abogado Wilson Alexander Ipiales Guerron**
+
+*Sistema legal profesional para defender sus derechos y proteger sus intereses*

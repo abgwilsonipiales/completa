@@ -15,18 +15,15 @@ export default defineConfig({
       '@context': resolve(__dirname, 'src/context'),
       '@services': resolve(__dirname, 'src/services'),
       '@assets': resolve(__dirname, 'src/assets'),
+      '@config': resolve(__dirname, 'src/config'),
     },
   },
   server: {
     port: 5173,
     host: true,
     open: true,
-    watch: {
-      ignored: [
-        '**/admin/**',
-        '**/node_modules/**',
-        '**/.git/**',
-      ],
+    hmr: {
+      overlay: true,
     },
   },
   build: {
@@ -37,10 +34,9 @@ export default defineConfig({
         manualChunks: {
           vendor: ['react', 'react-dom'],
           router: ['react-router-dom'],
-          ui: ['@headlessui/react', '@heroicons/react', 'lucide-react'],
-          charts: ['recharts'],
+          ui: ['@headlessui/react', '@heroicons/react'],
           forms: ['react-hook-form', 'zod'],
-          utils: ['lodash', 'date-fns', 'uuid'],
+          utils: ['date-fns', 'axios'],
         },
       },
     },
@@ -52,16 +48,14 @@ export default defineConfig({
       'react-router-dom',
       '@headlessui/react',
       '@heroicons/react',
-      'lucide-react',
       'framer-motion',
-      'recharts',
       'date-fns',
-      'react-hook-form',
-      'zod',
       'axios',
       'react-hot-toast',
-      'uuid',
-      'lodash',
+      'react-helmet-async',
     ],
+  },
+  define: {
+    global: 'globalThis',
   },
 })

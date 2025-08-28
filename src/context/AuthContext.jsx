@@ -1,11 +1,18 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useMemo, useCallback } from 'react';
 import { authService } from '../services/apiService';
+import { toast } from 'react-hot-toast';
 
 // Crear el contexto
 const AuthContext = createContext();
 
 // Hook personalizado para usar el contexto
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
 
 // Proveedor del contexto
 export const AuthProvider = ({ children }) => {
@@ -51,30 +58,46 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  // Función para iniciar sesión
-  const login = async (email, password) => {
+  // Función para iniciar sesión optimizada
+  const login = useCallback(async (email, password) => {
+    if (loading) return { success: false, error: 'Operación en curso' };
+    
     setLoading(true);
+    setError(null);
+    
     try {
       const { data, error } = await authService.login(email, password);
       
       if (error) {
-        throw new Error(error.message || 'Error al iniciar sesión');
+        const errorMsg = error.message || 'Error al iniciar sesión';
+        setError(errorMsg);
+        toast.error(errorMsg);
+        return { success: false, error: errorMsg };
       }
       
-      // Persistir token y usuario mínimos
-      try {
-        if (data?.token) localStorage.setItem('authToken', data.token);
-        if (data?.user) localStorage.setItem('user', JSON.stringify(data.user));
-      } catch (_) {}
-      setUser(data.user);
-      return { success: true, data };
+      if (data?.user) {
+        try {
+          if (data.token) localStorage.setItem('authToken', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+        } catch (storageError) {
+          console.warn('Error storing auth data:', storageError);
+        }
+        
+        setUser(data.user);
+        toast.success(`¡Bienvenido${data.user.name ? `, ${data.user.name}` : ''}!`);
+        return { success: true, data };
+      }
+      
+      throw new Error('Datos de usuario inválidos');
     } catch (err) {
-      setError(err.message);
-      return { success: false, error: err.message };
+      const errorMsg = err.message || 'Error al iniciar sesión';
+      setError(errorMsg);
+      toast.error(errorMsg);
+      return { success: false, error: errorMsg };
     } finally {
       setLoading(false);
     }
-  };
+  }, [loading]);
 
   // Función para registrar un nuevo usuario
   const register = async (userData) => {
@@ -135,6 +158,20 @@ export const AuthProvider = ({ children }) => {
     }));
   };
 
+  // Función para verificar roles
+  const hasRole = (role) => {
+    if (!user) return false;
+    const userRoles = user.roles || [];
+    return Array.isArray(userRoles) ? userRoles.includes(role) : userRoles === role;
+  };
+
+  // Función para verificar permisos
+  const hasPermission = (permission) => {
+    if (!user) return false;
+    const userPermissions = user.permissions || [];
+    return Array.isArray(userPermissions) ? userPermissions.includes(permission) : false;
+  };
+
   // Valores a proporcionar en el contexto
   const value = {
     user,
@@ -143,8 +180,10 @@ export const AuthProvider = ({ children }) => {
     error,
     authReady,
     // Derivados útiles para UI y permisos
-    isAuthenticated: Boolean(user),
-    isAdmin: Array.isArray(user?.roles) ? user.roles.includes('admin') : false,
+    isAuthenticated: () => Boolean(user),
+    isAdmin: hasRole('admin'),
+    hasRole,
+    hasPermission,
     hasUserPurchasedCourse: (courseId) => {
       if (!user) return false;
       const purchases = user.purchases || [];

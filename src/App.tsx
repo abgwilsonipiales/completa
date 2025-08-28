@@ -23,6 +23,7 @@ import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
+import NotFoundPage from './pages/NotFoundPage';
 
 // Dashboard Pages
 import DashboardPage from './pages/DashboardPage';
@@ -166,8 +167,8 @@ function App() {
           <Route path="content" element={<div>Editor de Contenido</div>} />
         </Route>
 
-        {/* Ruta por defecto */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Ruta 404 - debe ir al final */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>
   );

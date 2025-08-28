@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { FaWhatsapp, FaCalendarAlt, FaArrowRight, FaUserTie, FaShieldAlt, FaFileContract, FaClock } from 'react-icons/fa';
+import { FaWhatsapp, FaCalendarAlt, FaArrowRight, FaUserTie, FaLock, FaFileContract, FaClock } from 'react-icons/fa';
 
 const Hero = () => {
   const [countdown, setCountdown] = useState({
@@ -55,7 +55,7 @@ const Hero = () => {
       id: 1,
       title: 'Derecho Penal',
       description: 'Defensa especializada en casos penales',
-      icon: <FaShieldAlt className="text-white text-2xl" />,
+      icon: <FaLock className="text-white text-2xl" />,
       link: '/servicios/penal'
     },
     {

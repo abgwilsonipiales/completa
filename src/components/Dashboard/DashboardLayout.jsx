@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { FaHome, FaUser, FaFileAlt, FaComment, FaCalendarAlt, FaBook, FaCoins, FaUsers, FaCreditCard, FaSignOutAlt, FaShieldAlt, FaChartLine } from 'react-icons/fa';
+import { FaHome, FaUser, FaFileAlt, FaComment, FaCalendarAlt, FaBook, FaCoins, FaUsers, FaCreditCard, FaSignOutAlt, FaLock, FaChartLine } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-hot-toast';
 
@@ -77,7 +77,7 @@ const DashboardLayout = () => {
   
   // Enlaces adicionales para administradores
   const adminNavLinks = [
-    { name: 'Panel Admin', path: '/dashboard/admin', icon: <FaShieldAlt /> },
+    { name: 'Panel Admin', path: '/dashboard/admin', icon: <FaLock /> },
     { name: 'Gestionar Usuarios', path: '/dashboard/admin/users', icon: <FaUsers /> },
     { name: 'Gestionar Contenidos', path: '/dashboard/admin/content', icon: <FaFileAlt /> },
     { name: 'Analíticas', path: '/dashboard/admin/analytics', icon: <FaChartLine /> },

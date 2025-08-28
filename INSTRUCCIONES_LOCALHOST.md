@@ -18,18 +18,48 @@
 
 ### **Opción 1: Script de PowerShell (RECOMENDADO)**
 ```powershell
-# Inicio normal
-.\iniciar-localhost.ps1
+# SOLUCIÓN COMPLETA PARA LOCALHOST SIN ERRORES
 
-# Limpiar e instalar todo
-.\iniciar-localhost.ps1 -Clean
+## PROBLEMA IDENTIFICADO
+Node.js fue instalado pero no está disponible en PATH. **SOLUCIÓN INMEDIATA:**
 
-# Forzar reinstalación
-.\iniciar-localhost.ps1 -Force
+## EJECUTAR AHORA (3 opciones)
 
-# Mostrar ayuda
-.\iniciar-localhost.ps1 -Help
+### **OPCIÓN 1: Reiniciar Terminal (RECOMENDADO)**
+1. **Cierra COMPLETAMENTE** PowerShell/Terminal
+2. **Abre PowerShell como ADMINISTRADOR** 
+3. Navega a la carpeta: `cd "C:\Users\Usuario\casi"`
+4. Ejecuta: `npm run dev`
+
+### **OPCIÓN 2: Comando directo,**
+```bash
+"C:\Program Files\nodejs\npm.cmd" run dev
 ```
+
+### **OPCIÓN 3: PATH manual,**
+```bash
+$env:PATH += ";C:\Program Files\nodejs"
+npm run dev
+```
+
+## APLICACIÓN LISTA
+Una vez iniciado verás:
+- **URL:** http://localhost:5173  
+- **Sistema:** Plataforma Legal Completa
+- **Incluye:** Ecommerce, Calendar, CRM, Dashboard, Consultas
+
+## CARACTERÍSTICAS DISPONIBLES
+- **Servicios Legales:** Penal, Civil, Tránsito, Laboral
+- **Ecommerce:** Productos, cursos, ebooks
+- **Calendar:** Sistema completo de citas
+- **Dashboard Admin:** Gestión completa
+- **Dashboard Cliente:** Panel personalizado
+- **Chat IA:** Asistente legal inteligente
+
+## Si persiste el error
+1. Reinicia la computadora
+2. Verifica instalación: `C:\Program Files\nodejs\`
+3. Abre PowerShell como administrador
 
 ### **Opción 2: Script de Windows (CMD)**
 ```cmd

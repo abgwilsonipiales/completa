@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { AuthContextType, LoginData } from '../types';
-import { toast } from 'react-toastify';
+import toast from 'react-hot-toast';
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 

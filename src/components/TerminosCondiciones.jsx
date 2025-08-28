@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FaGavel, FaFileContract, FaShieldAlt, FaUserLock, FaExclamationTriangle } from 'react-icons/fa';
+import { FaGavel, FaFileContract, FaLock, FaUserLock, FaExclamationTriangle } from 'react-icons/fa';
 
 const TerminosCondiciones = () => {
   return (
@@ -58,7 +58,7 @@ const TerminosCondiciones = () => {
 
       <div className="bg-white shadow-lg rounded-lg p-6 mb-6">
         <h3 className="text-xl font-semibold mb-4 flex items-center">
-          <FaShieldAlt className="mr-2 text-green-600" />
+          <FaLock className="mr-2 text-green-600" />
           Políticas de Privacidad Adicionales
         </h3>
         

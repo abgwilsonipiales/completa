@@ -76,6 +76,12 @@ export const externalServices = {
     }
   },
   
+  // Notion
+  notion: {
+    apiKey: "ntn_R407761822221KGTOQZ5t9GAeWBScapIokr22BNXyS0gr3",
+    databaseId: "your_notion_database_id_here"
+  },
+  
   // OpenRouter para IA
   openRouter: {
     apiKey: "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"
@@ -108,12 +114,8 @@ export const cloudflareConfig = {
 
 // Configuración de Supabase
 export const supabaseConfig = {
-  url: typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_URL : 
-      (typeof window !== 'undefined' ? window.__ENV__?.VITE_SUPABASE_URL : 
-      'https://phzldiaohelbyobhjrnc.supabase.co'),
-  key: typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_KEY : 
-      (typeof window !== 'undefined' ? window.__ENV__?.VITE_SUPABASE_KEY : 
-      'sbp_db5898ecc094d37ec87562399efe3833e63ab20f'),
+  url: "https://phzldiaohelbyobhjrnc.supabase.co",
+  key: "sbp_db5898ecc094d37ec87562399efe3833e63ab20f",
   headers: {
     'X-Client-Info': 'abogado-wilson'
   }

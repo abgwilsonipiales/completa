@@ -6,41 +6,88 @@
  * 
  * Versión mejorada para prevenir errores en Workers sin React disponible
  */
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
-// Solucionamos el problema de React no disponible
-if (typeof window !== 'undefined' && !window.React) {
-  window.React = React;
-}
+// Componente de respaldo que actualiza directamente el document
+const DocumentHelmet = ({ title, description, children }) => {
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      // Actualizar título
+      if (title) {
+        document.title = title;
+      }
+      
+      // Actualizar meta description
+      if (description) {
+        let metaDesc = document.querySelector('meta[name="description"]');
+        if (!metaDesc) {
+          metaDesc = document.createElement('meta');
+          metaDesc.setAttribute('name', 'description');
+          document.head.appendChild(metaDesc);
+        }
+        metaDesc.setAttribute('content', description);
+      }
+    }
+  }, [title, description]);
 
-// Importación condicional para evitar errores si react-helmet-async falla
-let Helmet;
-try {
-  // Intentar importar de react-helmet-async
-  Helmet = require('react-helmet-async').Helmet;
-} catch (error) {
-  // Si falla, crear un componente de respaldo que no haga nada
-  console.warn('Error al cargar react-helmet-async, usando componente de respaldo');
-  Helmet = ({ children }) => <>{children}</>;
-}
+  return <>{children}</>;
+};
+
+// Estado para controlar qué componente usar
+let HelmetComponent = DocumentHelmet;
+let isHelmetLoaded = false;
+
+// Intentar cargar react-helmet-async de forma segura
+const loadHelmet = async () => {
+  if (isHelmetLoaded) return HelmetComponent;
+  
+  try {
+    // Solo intentar cargar en entorno del navegador
+    if (typeof window === 'undefined') {
+      return DocumentHelmet;
+    }
+
+    const { Helmet } = await import('react-helmet-async');
+    HelmetComponent = Helmet;
+    isHelmetLoaded = true;
+    return Helmet;
+  } catch (error) {
+    console.warn('No se pudo cargar react-helmet-async, usando fallback:', error.message);
+    HelmetComponent = DocumentHelmet;
+    isHelmetLoaded = true;
+    return DocumentHelmet;
+  }
+};
 
 /**
  * HelmetWrapper - Wrapper seguro para Helmet que previene errores en Cloudflare Workers
  */
 const HelmetWrapper = ({ title, description, image, url, children }) => {
+  const [CurrentHelmet, setCurrentHelmet] = useState(DocumentHelmet);
+  
+  useEffect(() => {
+    // Cargar el componente Helmet apropiado
+    loadHelmet().then(setCurrentHelmet);
+  }, []);
+  
   // Verificamos si estamos en un entorno donde podría fallar
   const isBrowser = typeof window !== 'undefined';
   const isSafeEnvironment = isBrowser && typeof document !== 'undefined';
   
-  // Si no estamos en un entorno seguro, solo devolvemos los children
+  // Si no estamos en un entorno seguro, usar fallback
   if (!isSafeEnvironment) {
-    console.warn('HelmetWrapper: No estamos en un entorno seguro, saltando SEO');
-    return <>{children}</>;
+    return <DocumentHelmet title={title} description={description}>{children}</DocumentHelmet>;
   }
   
   try {
+    // Si es DocumentHelmet, no necesitamos todos los meta tags complejos
+    if (CurrentHelmet === DocumentHelmet) {
+      return <CurrentHelmet title={title} description={description}>{children}</CurrentHelmet>;
+    }
+    
+    // Si es react-helmet-async, usar funcionalidad completa
     return (
-      <Helmet>
+      <CurrentHelmet>
         {title && <title>{title}</title>}
         {description && <meta name="description" content={description} />}
         
@@ -62,14 +109,12 @@ const HelmetWrapper = ({ title, description, image, url, children }) => {
         <meta name="robots" content="index, follow" />
         <meta name="author" content="Abg. Wilson Alexander Ipiales Guerrón" />
         
-        {/* Cualquier otro children pasado al componente */}
         {children}
-      </Helmet>
+      </CurrentHelmet>
     );
   } catch (error) {
-    console.error('Error en HelmetWrapper:', error);
-    // En caso de error, devolver un fragmento vacío para no interrumpir el renderizado
-    return <>{children}</>;
+    console.error('Error en HelmetWrapper, usando fallback:', error);
+    return <DocumentHelmet title={title} description={description}>{children}</DocumentHelmet>;
   }
 };
 

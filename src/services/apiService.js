@@ -313,5 +313,12 @@ export const dataService = {
   }
 };
 
+// Objeto principal apiService que agrupa todos los servicios
+export const apiService = {
+  auth: authService,
+  data: dataService,
+  api
+};
+
 // Exportar la instancia de axios para uso directo si es necesario
 export default api;

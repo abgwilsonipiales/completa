@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-hot-toast';
-import { FaUser, FaEnvelope, FaPhone, FaIdCard, FaMapMarkerAlt, FaEdit, FaKey, FaShieldAlt } from 'react-icons/fa';
+import { FaUser, FaEnvelope, FaPhone, FaIdCard, FaMapMarkerAlt, FaEdit, FaKey, FaLock } from 'react-icons/fa';
 import TurnstileWidget from '../TurnstileWidget';
 
 const UserProfile = () => {
@@ -298,7 +298,7 @@ const UserProfile = () => {
             {/* Seguridad de la cuenta */}
             <div className="mt-10 pt-6 border-t border-gray-200">
               <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <FaShieldAlt className="mr-2 text-blue-500" /> Seguridad de la cuenta
+                <FaLock className="mr-2 text-blue-500" /> Seguridad de la cuenta
               </h3>
               
               <div className="bg-blue-50 p-4 rounded-md">
