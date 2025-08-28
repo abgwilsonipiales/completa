@@ -109,6 +109,10 @@ function App() {
                       <Route path="/servicios/penal" element={<PenalServicePage />} />
                       <Route path="/servicios/civil" element={<CivilServicePage />} />
                       <Route path="/servicios/transito" element={<TransitoServicePage />} />
+                      <Route path="/servicios/comercial" element={<ComercialServicePage />} />
+                      <Route path="/servicios/familia" element={<FamiliaServicePage />} />
+                      <Route path="/servicios/aduanero" element={<AduaneroServicePage />} />
+                      <Route path="/servicios/aduanas" element={<AduaneroServicePage />} />
                       <Route path="/servicios/laboral" element={<LaboralServicePage />} />
                       
                       {/* Consultation System */}
